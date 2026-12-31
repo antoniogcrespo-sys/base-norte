@@ -8,7 +8,9 @@ Juego de gestión de una aerolínea y de su aeropuerto, para un jugador contra c
 
 ## Jugar
 
-Descarga el proyecto (**Code → Download ZIP**), descomprímelo y abre `index.html`. La partida se guarda en tu navegador.
+**[Jugar ahora en el navegador](https://antoniogcrespo-sys.github.io/base-norte/)** · *Play online*
+
+Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), descomprímelo y abre `index.html`. La partida se guarda en tu navegador.
 
 - [Manual](LEEME.md)
 - Guía con capturas: abre `Guia.html`
