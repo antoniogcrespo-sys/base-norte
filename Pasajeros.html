@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pasajeros · Base Norte</title>
+<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="norte.css">
+<style>
+body{display:grid;grid-template-rows:auto auto 1fr;min-width:0;background:#fff}
+header,nav{display:flex;align-items:center;gap:12px;padding:12px 20px;flex-wrap:wrap}
+header{background:#102c40;color:#fff}header strong{font-size:19px}
+header span{color:#aff0dd;font-size:13px}header a{margin-left:auto;color:#102c40;background:#9ce9d5;text-decoration:none;padding:7px 14px;border-radius:6px;font-weight:bold}
+nav{gap:7px;border-bottom:1px solid #d2e0e1}nav button{font-weight:600}
+nav button[aria-pressed=true]{color:white;background:#9a194d;border-color:#9a194d}
+#reloj{margin-left:auto;font-weight:700}
+#visita{display:grid;grid-template-columns:1fr 365px;min-height:0}
+#zona{position:relative;min-width:0;overflow:hidden}#lado{overflow:auto;padding:12px 15px}
+#lado h2{margin-top:7px}#lado p.gris{font-size:14px;line-height:1.55;margin-top:8px}
+#lente{position:absolute;bottom:12px;left:12px;display:flex;gap:4px}#lente button{min-width:36px}
+@media(max-width:820px){#visita{grid-template-columns:1fr;grid-template-rows:45dvh auto}header,nav{padding:8px;gap:5px;font-size:13px}header span{display:none}nav button{font-size:13px;padding:7px}#lado{padding:6px 12px}#lado h2,#ayuda{display:none}.viajeros25{margin:0}}
+</style></head>
+<body>
+<header><strong>Base Norte</strong><span>DEMO · SANTANDER &nbsp; / &nbsp; Tu partida se conserva intacta</span><a href="index.html">Jugar a Base Norte →</a></header>
+<nav aria-label="Escenas"><button data-min="356">En familia</button><button data-min="570">Asistencia</button><button data-min="580">Cafetería</button><button data-min="601">Llegadas</button><button data-min="611">Embarque</button><span id="reloj"></span></nav>
+<div id="visita"><div id="zona"><canvas id="plano" tabindex="0" aria-label="Selecciona a cualquier pasajero o arrastra el plano"></canvas>
+<div id="lente"><button data-zoom="1.25" aria-label="Acercar">+</button><button data-zoom=".8" aria-label="Alejar">−</button><button data-zoom="0">Vista general</button></div></div>
+<div id="lado"><h2>Un día en la terminal</h2><p id="ayuda" class="gris">Elige una escena o pulsa sobre un viajero para seguirlo. Cada escena empieza de nuevo al pulsarla.</p><div id="controles"></div><p role="status" id="aviso" class="gris"></p></div></div>
+<script>
+for(const f of 'mundo-datos libre datos pasajeros aeropuerto mundo aerolinea operaciones investigacion socios acciones asesor cambios puntualidad pista rondas obras vida maletas motor personas plano viajero'.split(' '))document.write('<script src="'+f+'.js"><\/script>');
+</script>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id), M=Motor, P=Aeropuerto, V=Viajero;
+  let s,resto=0,ant=0;
+  const hora=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':');
+  const U={demo:true, v:()=>s,s:()=>null,hora,esc:t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;'),
+    btn:(a,v,t,c='',extra='')=>`<button data-a="${a}" data-v="${v}" class="${c}" ${extra}>${t}</button>`,
+    pintar:()=>{$('controles').innerHTML=V.panel(U)},nota:t=>$('aviso').textContent=t};
+  const acc=V.acciones(U);
+  function pintar(t){
+    Plano.pintar(s,resto,{...V.vista(),piso:V.planta()||0});
+    V.despues();V.actualizar(U,s,t);$('reloj').textContent=hora(s.t);
+  }
+  function ver(min){
+    V.reiniciar();resto=0;U.nota('');
+    s=M.nueva('Alas del Norte',25,'SDR');s.mundo.prox=Infinity;
+    M.abrirRuta(s,'BCN');M.rellenar(s,s.aviones[0].id);s.rutas.BCN.mat=1;s.apt.asistencia=true;
+    M.avanzar(s,min-s.t);U.pintar();pintar(performance.now());
+    for(const b of document.querySelectorAll('[data-min]'))b.setAttribute('aria-pressed',+b.dataset.min===min);
+    const L=s.apt.gente.filter(p=>Plano.ubicacion(p.id)),tipo=p=>P.calc(s.apt).ids.get(p.o)?.tipo;
+    const foco=L.find(p=>min===356?p.perfil==='familia'&&p.i>=2&&p.e==='and':
+      min===570?p.ayuda:min===580?p.e==='srv'&&tipo(p)==='cafeteria':
+      min===601?p.d==='L'&&p.e==='and'&&p.b:p.e==='esp'&&s.apt.vuelos.find(v=>v.id===p.v)?.abierto);
+    Plano.restaurar({x:38,y:30,z:Math.min(42,$('zona').clientWidth/28)});
+    if(foco)V.elegir(U,foco.id);else acc.elegir25();
+    if(min!==611&&innerWidth>820)Plano.zoom(1.27);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)acc.pausa25();
+    ant=performance.now();pintar(ant);
+  }
+  Plano.eventos({toca:(_,id)=>{if(id!=null)V.elegir(U,id)},derecho:()=>{}});
+  document.addEventListener('click',e=>{
+    const d=e.target.closest('button')?.dataset;if(!d)return;
+    if(d.min)ver(+d.min);
+    if(d.a)acc[d.a]?.(d.v);
+    if(d.zoom){
+      if(+d.zoom)Plano.zoom(+d.zoom);
+      else {acc.cerrar25();Plano.restaurar({x:39,y:30,z:Math.min(42,$('zona').clientWidth/28)})}
+    }
+  });
+  function cuadro(t){
+    if(!V.pausa())resto+=Math.min(.2,Math.max(0,(t-ant)/1000))*(V.velocidad()||.75);
+    ant=t;
+    if(resto>=1){M.avanzar(s,1);resto--}
+    if(s.t===390||s.t===620)ver(356);
+    pintar(t);requestAnimationFrame(cuadro);
+  }
+  ver(356);requestAnimationFrame(cuadro);
+})();
+</script></body></html>
