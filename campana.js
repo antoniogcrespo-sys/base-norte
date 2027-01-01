@@ -37,6 +37,7 @@ window.Campana=(()=>{
   function portada(U){
     const s=U.s(),m=s.misionBN,n=Math.floor(s.t/M.SEM);
     const ayuda=s.base==='LEN'?`<span>Ayuda semanal · ${n<26?'16.000 € hasta la semana 26':n<52?'8.000 € hasta la semana 52':'finalizada'}</span>`:'';
+    if(M.des().activo(s))return ayuda?`<div class="bn-line">${ayuda}</div>`:'';
     return `<div class="bn-line">${U.btn('diarioBN','',s.etapa>5?'Ver victoria y postal':'Diario y misiones')}
       ${s.apt.ofertas.some(q=>q.id===s.peticionBN)?U.btn('negociarBN',s.peticionBN,'Petición en hora punta'):''}
       ${m?`<b>${U.esc(m.nombre)} · ${m.fin?m.exito?'Logrado':'Terminado':m.racha+'/3 semanas'}</b>`:''}${ayuda}

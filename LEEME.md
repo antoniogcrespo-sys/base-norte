@@ -1,6 +1,12 @@
-# Base Norte · Entrega 27
+# Base Norte · Entrega 28
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
+
+## Desafíos con estrellas
+
+En **Partidas → Nueva partida → Desafíos**. Son opcionales: la campaña y el juego libre no cambian.
+
+Cada desafío empieza con una situación complicada y un plazo en semanas. Al cerrar cada semana el juego comprueba las metas y te da las estrellas que hayas conseguido, que ya no se pierden. Termina al lograr la tercera o al agotarse el plazo, y la compañía sigue siendo tuya.
 
 ## Construir, ayuda al pasajero y camiones
 
@@ -123,6 +129,8 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `aeropuerto.js`: terreno, plantas, edificio, objetos, viajeros, plataforma, plantilla y contratos.
 - `interfaz.js`, `mapa.js`, `plano.js` (dibujo del aeropuerto), `taller.js` (sus herramientas), `estilo.css`: lo que se ve.
 - `mapa-datos.js`: Natural Earth 1:50m, dominio público.
+- `desafios.js`: situaciones, metas y estrellas, sin pantalla.
+- `estrellas.js`: sus pantallas.
 
 ## Pruebas
 

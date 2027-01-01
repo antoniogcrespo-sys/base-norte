@@ -1,3 +1,13 @@
+# Entrega 28 · Desafíos con estrellas
+
+- Seis partidas cortas, de 10 a 20 semanas, que empiezan con un problema: El aeropuerto en ruinas, Siempre tarde, Verano a tope, Un negocio en tierra, Salvar la compañía y Puente en el Atlántico.
+- Están en Partidas → Nueva partida → Desafíos. Todas abiertas desde el principio.
+- Cada una tiene tres metas y da hasta tres estrellas. La Semana y la Compañía dicen cuánto falta para la siguiente.
+- Las estrellas se conservan en el navegador aunque borres la partida. Al terminar puedes seguir jugando sin plazo.
+- Aviso nuevo en todas las partidas: el juego dice si algo tapa la salida a quien aterriza. Antes solo se notaba cuando ya había gente perdida.
+
+Las partidas guardadas siguen valiendo.
+
 # Entrega 27 · Construir ordenado, ayuda al pasajero y camiones por carretera
 
 - Escaleras: se puede seguir a quien cambia de planta. Antes se quedaba quieto y la cámara lo perdía.

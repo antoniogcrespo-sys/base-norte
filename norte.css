@@ -47,7 +47,7 @@ summary{cursor:pointer;color:var(--azul);font-weight:600;margin:12px 0}
 @keyframes trazarBN{from{stroke-dashoffset:800}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.rutaBN{animation:none}}
 #titBN{font-weight:600;color:#12534e}
-#alta label.bn-guia{display:flex;align-items:center;gap:8px;margin:12px 0}#alta #guiaBN{width:auto;margin:0}
+#alta label.bn-guia{display:flex;align-items:center;gap:8px;margin:12px 0}#alta #guiaBN,#alta #guardaN{width:auto;margin:0}
 #dlg input[type=checkbox]{width:auto;margin:0 6px 0 0}
 #dlg .bn-check{display:block;margin:10px 0}
 #dlg .bn-salto{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
@@ -94,3 +94,9 @@ body:has(main.escena) :is(#areas,#sub,#cab>button,#pista){display:none}
 /* Secciones de Construir */
 .secs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 10px}.secs button{text-align:left;padding:8px 10px;font-size:14px;line-height:1.2;min-height:44px}.secs [aria-pressed=true]{background:var(--tinta);color:#fff}#paero h3.que{margin:12px 0 0;font-size:13px;font-weight:600;color:#5a6670}#paero h2.sec{margin:16px 0 2px;font-size:20px;border-top:1px solid #cfd8dc;padding-top:14px}
 #paero .turno>button{padding-left:12px;padding-right:12px}
+
+.estrellas{white-space:nowrap;letter-spacing:1px}.estrellas i{font-style:normal;color:#8b979f}.estrellas i.si{color:#a86400}
+.desafios .pide{display:none;margin:6px 0 0;padding:0;list-style:none}.desafios .base:has(:checked) .pide{display:block}.desafios .pide li{padding:3px 0}.desafios .pide .pista{margin-top:4px;color:var(--tinta)}.desafios b{color:var(--tinta)}
+section.desafio{border:1px solid var(--linea);border-left:5px solid #a86400;border-radius:10px;padding:14px 16px;margin:12px 0}section.desafio h3{margin:0 0 4px}section.desafio h4{margin:12px 0 2px}section.desafio .pide{list-style:none;padding:0;margin:6px 0}
+.condiciones{list-style:none;margin:4px 0 8px;padding:0}.condiciones li{display:flex;justify-content:space-between;gap:2px 16px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--linea)}.condiciones progress{flex-basis:100%}
+.premio{text-align:center;padding:8px 0}.premio .estrellas{font-size:44px;line-height:1.1}@media(prefers-reduced-motion:no-preference){.premio .estrellas i{display:inline-block}.premio .estrellas i.si{animation:estrella .45s backwards}.premio .estrellas i:nth-child(2){animation-delay:.15s}.premio .estrellas i:nth-child(3){animation-delay:.3s}}@keyframes estrella{from{opacity:0;transform:scale(.3)}}

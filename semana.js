@@ -83,8 +83,8 @@ window.Semana = (function () {
   function portada(s) {
     const w=s.historial.at(-1),o=M.objetivo(s),prev=s.historial.at(-2);
     const dato=(k,v)=>`<div><small>${k}</small><strong>${v}</strong></div>`;
-    return `<div class="bn-summary">${dato('Caja',U.eur(s.caja))}${dato('Último resultado',w?U.eur(w.result):'Sin cierre')}${dato('Cambio de caja',w?U.eur(w.caja-(prev?.caja??DATOS.BASE.caja)):'—')}${dato('Puntualidad',w?.punt!=null?Math.round(w.punt*100)+' %':'—')}</div>
-    ${o?`<p class="bn-line"><b>Etapa ${s.etapa} · ${s.racha}/4 semanas</b>${o.texto}. ${o.estado}</p>`:'<p class="bn-line">Campaña superada · Juego libre</p>'}
+    return `<div class="bn-summary">${dato('Caja',U.eur(s.caja))}${dato('Último resultado',w?U.eur(w.result):'Sin cierre')}${dato('Cambio de caja',w?U.eur(w.caja-(prev?.caja??M.des().ficha(s)?.caja??DATOS.BASE.caja)):'—')}${dato('Puntualidad',w?.punt!=null?Math.round(w.punt*100)+' %':'—')}</div>
+    ${s.desafio?Estrellas.panel(s):''}${M.des().activo(s)?'':o?`<p class="bn-line"><b>Etapa ${s.etapa} · ${s.racha}/4 semanas</b>${o.texto}. ${o.estado}</p>`:'<p class="bn-line">Campaña superada · Juego libre</p>'}
     ${w&&w.result<0?`<p class="bn-loss">Pérdida de ${U.eur(-w.result)} · Alquiler ${U.eur(w.alq)}, estructura ${U.eur(w.estr)}, aeropuerto ${U.eur(w.netoApt)}. ${U.btn('ir','compania','Ver desglose','txt')}</p>`:''}`;
   }
   function pantalla() {
@@ -140,13 +140,13 @@ window.Semana = (function () {
     } while (j.rapido && Date.now() - a < 60);
     U.pintar(); espera = setTimeout(tic, j.rapido ? 0 : 1);
   }
-  function acaba() { delete S().ultimoPlanBN;const gana=juego?.etapa<=5&&S().etapa>5; juego = null; U.guardar(); U.ir('semana'); $('tsem').focus({ preventScroll: true }); if (S().fin) U.final();else if(gana)U.triunfo(); }
+  function acaba() { delete S().ultimoPlanBN;const gana=juego?.etapa<=5&&S().etapa>5; juego = null; U.guardar(); U.ir('semana'); $('tsem').focus({ preventScroll: true }); if (S().fin) U.final();else if(Estrellas.celebra());else if(gana)U.triunfo(); }
   function verDia(d) {
     const s = S(); if (!on() || jugando() || s.fin || frena()) return; d = Math.max(d, R.hoy(s)); const ini = lunes(s) + d * M.DIA, P = s.aviones.flatMap(a => a.plan.filter(p => p.dia === d).map(p => p.dep)); R.hasta(s, ini + Math.max(300, Math.min(480, ...P) - 75)); if (s.fin) return acaba();
     s.ron.vivo = true; U.guardar(); U.ir('aeropuerto'); U.anda(2);
   }
   // Tras avanzar en vivo: a medianoche el juego se para y vuelve a la pantalla de la semana
-  function trasVivo() { const s = S(); if (!vivo() || (s.t % M.DIA && !s.fin)) return false; s.ron.vivo = false; U.para(); if (s.t % M.SEM === 0) tramo = null; const L = s.t % M.SEM ? s.ron.dias : s.ron.ult, x = L[L.length - 1]; U.guardar(); U.ir('semana'); $('tsem').focus({ preventScroll: true }); if (s.fin) U.final(); else if(s.etapa>5&&s.diarioBN?.hitos.some(h=>h.id==='meta6'&&h.n*M.SEM===s.t))U.triunfo();else U.nota(`Fin del ${DIAS[x.d]}: ${cuenta(x.v, 'trayecto', 'trayectos')} y ${cuenta(x.p, 'viajero', 'viajeros')}.`); return true; }
+  function trasVivo() { const s = S(); if (!vivo() || (s.t % M.DIA && !s.fin)) return false; s.ron.vivo = false; U.para(); if (s.t % M.SEM === 0) tramo = null; const L = s.t % M.SEM ? s.ron.dias : s.ron.ult, x = L[L.length - 1]; U.guardar(); U.ir('semana'); $('tsem').focus({ preventScroll: true }); if (s.fin) U.final(); else if(Estrellas.celebra()); else if(s.etapa>5&&s.diarioBN?.hitos.some(h=>h.id==='meta6'&&h.n*M.SEM===s.t))U.triunfo();else U.nota(`Fin del ${DIAS[x.d]}: ${cuenta(x.v, 'trayecto', 'trayectos')} y ${cuenta(x.p, 'viajero', 'viajeros')}.`); return true; }
   function reset() { clearTimeout(espera); juego = tramo = null; txt = null; }
   const ACC = {
     momentoBN:i=>momento(+i),
