@@ -3,7 +3,7 @@ window.Navegacion = (() => {
   const grupos = {
     Semana:['semana','cambios','estadisticas'],
     Red:['mapa','horarios','vuelos','conexiones'],
-    Aeropuerto:['aeropuerto','slots'],
+    Aeropuerto:['aeropuerto','slots','venta'],
     Flota:['flota','abordo','investigacion'],
     Compañía:['compania','alianzas','rivales','acciones']
   };
@@ -39,7 +39,7 @@ window.Navegacion = (() => {
     const input=document.getElementById('busBN'), lista=document.getElementById('resultBN');
     function mostrar(){
       const L=[...Object.entries(nombres).filter(([k])=>!solo&&(U.s().ron||k!=='semana')),
-        ...Object.entries(Aeropuerto.TIPOS).filter(([,t])=>t.grupo!=='oculto').map(([k,t])=>['+'+k,t.nombre])];
+        ...Object.entries(Aeropuerto.TIPOS).filter(([,t])=>t.grupo!=='oculto'&&(!t.si||DATOS.BASE[t.si])).map(([k,t])=>['+'+k,t.nombre])];
       lista.innerHTML=L.filter(([,t])=>norm(t).includes(norm(input.value))).sort(([a],[b])=>+fav.has(b)-+fav.has(a)).map(([k,t])=>
         '<div><button data-bnf="'+k+'" aria-label="Favorito '+t+'" aria-pressed="'+fav.has(k)+'">'+(fav.has(k)?'★':'☆')+'</button><button data-bngo="'+k+'">'+t+' <small>'+(k[0]==='+'?Secciones.nombre(Secciones.de(k.slice(1))):'Sección')+'</small></button></div>').join('')||'<p>Sin coincidencias.</p>';
     }

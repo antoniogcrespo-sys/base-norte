@@ -52,7 +52,7 @@ summary{cursor:pointer;color:var(--azul);font-weight:600;margin:12px 0}
 #dlg .bn-check{display:block;margin:10px 0}
 #dlg .bn-salto{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .zoom [data-a=ensayoBN]{order:4;color:#fff;background:#123d53}
-@media(max-width:1150px){#lienzo .leyenda{bottom:59px}}
+@media(max-width:1150px){#lienzo .leyenda{top:auto;bottom:59px}}
 .bn-decision{display:flex;align-items:center;justify-content:space-between;gap:12px}.bn-decision h3{margin:0}
 body:has(main.escena) :is(#areas,#sub,#cab>button,#pista){display:none}
 #guardado.error{padding:2px 6px;border-radius:4px}

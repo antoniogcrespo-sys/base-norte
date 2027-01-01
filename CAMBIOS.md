@@ -1,3 +1,40 @@
+# Entrega 32 · Comprar otro aeropuerto
+
+- Pantalla nueva, Aeropuerto, En venta. Solo se lleva un aeropuerto a la vez: para comprar otro, vendes el tuyo y te mudas. Hacen falta doce semanas de cuentas.
+- El tuyo vale 20 semanas de lo que gana más el 40 % de lo construido.
+- Tres aeropuertos pequeños, inspirados en reales y ya en marcha: La Gomera (pista muy corta), London City (sin terreno y con tope de vuelos) e Innsbruck (nieve). La ficha enseña el plano, el precio, lo que gana, lo bueno y los problemas.
+- Puede haber problemas que no se ven. Por 40.000 € pides una inspección, y lo que aparezca se descuenta del precio. Si no, lo descubres al llegar.
+- Antes de decidir ves qué viene contigo y qué se queda. La partida anterior se guarda en Partidas.
+- En Innsbruck nieva en invierno. Dos objetos nuevos, el garaje de quitanieves y el equipo de deshielo, evitan casi todos los retrasos. La Semana avisa si va a nevar y te falta alguno.
+- En Semana, lo urgente sale primero.
+- Arreglado: una puerta cuyo puesto está en obras ya no pide que le unas otro.
+
+Solo en partidas empezadas con el aeropuerto. Las que ya tengas siguen valiendo.
+
+# Entrega 31 · Alquilar por partes y competir en una ruta
+
+- Las aerolíneas que ya vuelan contigo pueden alquilar partes del aeropuerto: mostradores propios, puertas con pasarela, oficinas, sala vip, servicio de rampa y manejo de maletas. Está en Aeropuerto, Aerolíneas.
+- Cada alquiler dice qué ganas y qué pierdes. Un mostrador reservado, por ejemplo, abre con personal de la aerolínea, pero solo atiende a los suyos. En el plano se ve el nombre de quien lo tiene.
+- Tres precios: barato, normal y caro. Cuanto más caro, más confianza piden y menos les gusta. Siempre quedan al menos dos mostradores y una pasarela para todos.
+- La Semana avisa si tienes algo libre que alguien quiere.
+- Abrir una ruta que otra aerolínea ya vuela desde tu aeropuerto: empiezas con más viajeros y hay más mercado, pero lo repartes. A las dos semanas esa aerolínea puede seguir igual, bajar precios ocho semanas o marcharse. También puedes pagarle para que te ceda la ruta.
+- Cada avión que añades a tu flota pide una entrada mayor que el anterior.
+- Arreglado: en pantallas estrechas la leyenda del mapa se estiraba y lo tapaba.
+
+Solo afecta a las partidas empezadas con el aeropuerto, salvo el arreglo del mapa. Las que ya tengas siguen valiendo.
+
+# Entrega 30 · Empezar con el aeropuerto
+
+- Nueva forma de empezar, en Campaña y en Juego libre: sin aviones, con un aeropuerto que vive de otras aerolíneas. Se puede seguir empezando con el primer avión, como hasta ahora.
+- Tres aerolíneas quieren volar al mismo destino. Eliges una, dos o las tres, y antes ves cuánto pagan, qué ventaja tiene y qué riesgo.
+- Cada lunes pueden llegar propuestas: de aerolíneas nuevas o de una que ya vuela contigo y quiere abrir otra ruta. Si les falta algo, el juego dice qué es y cuánto pagarían.
+- Cada aerolínea tiene su confianza. Sube con la puntualidad y la satisfacción; si cae mucho, avisa y después se va.
+- Subvenciones del gobierno a cambio de un compromiso: publicidad, un destino olvidado, accesibilidad, noches tranquilas o empleo local. Si dejas de cumplir, pierdes lo que falte; nunca devuelves lo cobrado.
+- La aerolínea propia se gana con una licencia: viajeros, satisfacción y beneficio durante cuatro semanas. Tiene su propia caja y puedes pasar dinero de una a otra.
+- En esta forma de jugar, los aviones cuestan más de entrada y la demanda de tus rutas crece con el aeropuerto.
+
+Las partidas guardadas y los desafíos no cambian.
+
 # Entrega 29 · Pasaportes y filas en las puertas
 
 - Filas también en la zona de embarque: delante de cada puerta y de las cabinas de pasaportes. Se dibujan como las demás o se ponen todas de una vez en Aeropuerto, Colas.

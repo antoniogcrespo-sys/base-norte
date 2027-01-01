@@ -1,6 +1,17 @@
-# Base Norte · Entrega 29
+# Base Norte · Entrega 32
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
+
+## Empezar con el aeropuerto
+
+Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avión». En la primera vives de otras aerolíneas y de subvenciones, y tu aerolínea llega cuando consigues la licencia.
+
+- En Semana están las propuestas, lo que les falta a otras para venir y las subvenciones. Lo mismo, con la confianza de cada aerolínea, en Aeropuerto, Aerolíneas.
+- Una satisfacción alta trae más propuestas y mejor pagadas. Un vuelo que sale tarde paga la mitad.
+- En Flota ves cuánto falta para la licencia y, cuando la tienes, creas la aerolínea. Desde ahí pasas dinero de una caja a otra.
+- Antes de traer un avión propio, construye un puesto más: el tuyo también ocupa sitio.
+- **Alquilar por partes:** en Aeropuerto, Aerolíneas, elige precio y pulsa Alquilar. Lo reservado deja de ser para todos. Terminar un alquiler baja un poco la confianza.
+- **Competir:** en Red, al elegir un destino que otra aerolínea ya vuela desde tu aeropuerto, ves qué ganas y qué arriesgas antes de abrir la ruta. Después puedes pagar para que te la ceda.
 
 ## Pasaportes y filas en las puertas
 
@@ -76,6 +87,7 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - **En Aeropuerto:** elige qué construir y pulsa o arrastra en el plano. R gira, Escape suelta y la rueda acerca. Sin herramienta, arrastra para moverte y pulsa un objeto para moverlo o venderlo.
 - **Colas:** en Aeropuerto, Colas, pon filas con cinta con «Ordenar todas» o dibújalas tú. Varios mostradores comparten entonces una sola cola. Los viajeros entran por la abertura y no cruzan la cinta: deja libre el paso a las puertas. Puedes dar prioridad a quien tiene el vuelo más cerca, cobrar un paso rápido en seguridad y usar personal polivalente. Verás cuánto te cuesta la espera y qué hacer.
 - **Plantas:** los botones 2, 1, 0 y −1 del plano, o las teclas Re Pág y Av Pág. Las plantas altas necesitan edificio debajo; el sótano empieza bajo la terminal. Une las plantas con escaleras o con un ascensor.
+- **Otro aeropuerto:** en Aeropuerto, En venta. Vendes el tuyo y te mudas. Solo en partidas que empiezan con el aeropuerto.
 - **Terreno:** tres parcelas a la venta (oeste, sur y este). La este pide investigarla antes. La sur aleja la carretera.
 - **Más rápido al construir:** la tecla C repite el objeto elegido; Copiar zona repite un conjunto y permite guardarlo en Mover y copiar; Vender zona vende varios objetos de una vez. Todo se puede deshacer; una ampliación, mientras siga en obras.
 - **Antes de construir** un hotel, oficina, mirador, pantalla o terminal de carga, verás cuánto dejaría con tu movimiento de hoy.
@@ -136,6 +148,11 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `mapa-datos.js`: Natural Earth 1:50m, dominio público.
 - `desafios.js`: situaciones, metas y estrellas, sin pantalla.
 - `estrellas.js`: sus pantallas.
+- `concesion.js`: empezar en tierra, propuestas, confianza, subvenciones, licencia y dos cajas, sin pantalla.
+- `partes.js`: alquiler por partes, sin pantalla. Las pantallas están en `gestion.js`.
+- `venta.js`: aeropuertos en venta, precios, inspección y mudanza, sin pantalla. Cada aeropuerto es una ficha de `LISTA`: para añadir otro, copia una.
+- `mercado.js`: pantalla «En venta».
+- `gestion.js`: sus pantallas.
 
 ## Pruebas
 
@@ -151,6 +168,8 @@ Para ejecutar todas las comprobaciones desde la carpeta del juego usa `node --te
 - `node --test pruebas/partidas.test.js`
 - `node --test pruebas/colas.test.js`
 - `node --test pruebas/fronteras.test.js`
+- `node --test pruebas/concesion.test.js`
+- `node --test pruebas/alquiler.test.js`
 - `node --test pruebas/acciones.test.js`
 - `node --test pruebas/rondas.test.js`
 - `node --test pruebas/escena.test.js`

@@ -46,7 +46,7 @@
     function horas(s, modelo) { const F = franjas(s), L = []; for (let h = 390; h <= 1290; h += 30) { const q = hueco(s, h, modelo, F); L.push(Object.assign(q, { hora: h, ref: referencia(s, h, modelo), ok: q.pista && q.dias === 7 })); } return L; }
     const modelos = s => { const T = P.calc(s.apt).puestos; return Object.keys(TAR).filter(m => D.MODELOS[m].pista <= D.BASE.pista && T.some(p => p.tam >= D.MODELOS[m].tam)); };
     function subastar(s, hora, modelo, min) {
-      if (s.fin) return mal('La partida ha terminado.'); if (!Number.isFinite(hora) || hora < 390 || hora > 1290 || !TAR[modelo] || !(min > 0)) return mal('Slot no válido.'); if (s.ops.sub.length >= MAX_SUB) return mal('Solo puedes tener dos subastas a la vez.');
+      if (s.fin) return mal('La partida ha terminado.'); if (!Number.isFinite(hora) || hora < 390 || hora > 1290 || !TAR[modelo] || !(min > 0)) return mal('Slot no válido.'); if (s.ops.sub.length >= MAX_SUB) return mal('Solo puedes tener dos subastas a la vez.'); if (D.BASE.maxVuelos && s.apt.contratos.length + s.ops.sub.length >= D.BASE.maxVuelos) return mal(`El barrio no admite más de ${D.BASE.maxVuelos} vuelos diarios de otras aerolíneas.`);
       if (!modelos(s).includes(modelo)) return mal('No tienes un puesto donde quepa ese avión.'); if (s.ops.sub.some(q => Math.abs(q.hora - hora) < 60)) return mal('Ya hay una subasta para una hora muy cercana.');
       const q = hueco(s, hora, modelo); if (!q.pista) return mal('Esa franja ya ha llegado al tope que has fijado para vender.'); if (!q.dias) return mal('A esa hora nunca queda un puesto libre.');
       s.ops.sub.push({ id: s.nid++, hora, modelo, min: Math.round(min), fin: s.t + DURA * DIA, of: null }); return bien();

@@ -2,7 +2,7 @@
 (function (raiz) {
   const DIA = 1440, SEM = 7 * DIA;
   function crear(D, H) {
-    const total = w => [w.vuelos, w.pax, w.tarde], hoy = s => Math.floor(s.t % SEM / DIA);
+    const total = w => D.tierra ? [w.vuelos + (w.visitas || 0), w.pax + (w.est && w.est.ajP || 0), w.tarde + (w.visTarde || 0)] : [w.vuelos, w.pax, w.tarde], hoy = s => Math.floor(s.t % SEM / DIA);
     // Si la partida tiene s.ron, las crisis solo aparecen al empezar una semana (lo mira mundo.js)
     function pon(s, si) { if (!si) { s.ritmo = 'tiempo'; delete s.ron; return; } s.ritmo = 'rondas'; if (!s.ron) s.ron = { n: 0, dias: [], ult: [], ac: total(s.semana), marca: s.nid, vivo: false }; }
     // Avanza como mucho hasta medianoche y apunta el día terminado
@@ -27,7 +27,10 @@
       for (const q of s.ops.sub) if (q.of) L.push({ titulo: `Elige quién se queda el slot de las ${h(q.hora)}`, texto: `Tienes ${q.of.length} ${q.of.length === 1 ? 'oferta' : 'ofertas'}.${q.hasta <= fin ? ' Caducan esta semana.' : ''}`, a: 'ir', v: 'slots', t: 'Ver ofertas' });
       if (H.vid) for (const q of H.vid().pendientes(s)) L.push({ titulo: q.titulo, texto: `Será ${q.cuando}. Puedes elegir qué hacer.`, a: 'vida', v: '', t: 'Decidir' });
       if (H.mal && Object.keys(s.rutas).length) { const G = H.mal(), e = G.E(s), u = s.historial[s.historial.length - 1], z = u && u.mal; if (!e.on && !e.visto) { const a = G.arranque(s); if (a && a.gana > 1000) L.push({ titulo: 'Puedes gestionar las maletas', texto: `Cobrándolas ganarías unos ${(Math.round(a.gana / 100) * 100).toLocaleString('es-ES', { useGrouping: 'always' })} € más por semana. Es opcional.`, a: 'malir', v: '', t: 'Ver cómo' }); } else if (e.on && u && u.malOn && z.tar > 15 && z.tar > .02 * (z.s + z.l)) L.push({ tono: 'mal', titulo: `${z.tar} maletas llegaron tarde`, texto: `Te costaron ${Math.round(z.rec).toLocaleString('es-ES', { useGrouping: 'always' })} € en indemnizaciones.`, a: 'malir', v: '', t: 'Ver qué hacer' }); }
-      if (!Object.keys(s.rutas).length) L.push({ titulo: 'Abre tu primera ruta', texto: `${D.BASE.primeras} son buenas candidatas.`, a: 'ir', v: 'mapa', t: 'Ir al mapa' });
+      if (s.eco && s.historial.length && s.historial[s.historial.length - 1].desvios) { const n = s.historial[s.historial.length - 1].desvios; L.push({ tono: 'mal', titulo: 'Faltan puestos para los aviones', texto: `La semana pasada ${n === 1 ? 'un vuelo de otra aerolínea se fue' : `${n} vuelos de otras aerolíneas se fueron`} a otro aeropuerto porque no había sitio. Ese vuelo no te paga.`, a: 'necesito', v: 'puestoG', t: 'Construir un puesto' }); }
+      if (s.eco && s.eco.fase !== 'aire') { if (s.eco.lic) L.push({ titulo: 'Ya puedes crear tu aerolínea', texto: 'Tienes la licencia. No caduca: hazlo cuando te convenga.', a: 'ir', v: 'flota', t: 'Ver cómo' }); }
+      else if (!s.aviones.length) L.push({ titulo: 'Tu aerolínea no tiene aviones', texto: 'Alquila el primero y abre una ruta.', a: 'ir', v: 'flota', t: 'Ir a Flota' });
+      else if (!Object.keys(s.rutas).length) L.push({ titulo: 'Abre tu primera ruta', texto: `${D.BASE.primeras} son buenas candidatas.`, a: 'ir', v: 'mapa', t: 'Ir al mapa' });
       else for (const a of s.aviones) if (a.entrega < fin && !a.rel && !a.reserva && !a.plan.length && !(a.parado > s.t)) L.push({ titulo: `${a.nombre} no tiene vuelos`, texto: a.entrega > s.t ? 'Llega esta semana. Puedes prepararle ya el horario.' : 'Su alquiler se paga igual.', a: 'horario', v: a.id, t: 'Darle vuelos' });
       return L;
     }

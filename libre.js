@@ -1,5 +1,5 @@
 // Juego libre: construye una base en cualquier aeropuerto del mundo, con sus destinos, su demanda y sus rivales. No conoce la pantalla.
-// Una base libre se identifica con el código del aeropuerto y el tamaño: BOG-p, BOG-m o BOG-g. Los mismos datos dan siempre la misma base.
+// Una base libre se identifica con el código del aeropuerto y el tamaño: BOG-p, BOG-m o BOG-g. Con una v detrás es un aeropuerto comprado, con lo que dice venta.js. Los mismos datos dan siempre la misma base.
 (function (raiz) {
   const W = raiz.MUNDO || require('./mundo-datos.js'), cl = (x, a, b) => Math.max(a, Math.min(b, x));
   // total: viajeros por día hacia destinos a menos de 4.500 km, parecido al de León, Santander y Valencia
@@ -30,23 +30,23 @@
     const base = new Map();
     // Hay ciudades distintas con el mismo nombre: se distinguen por el código
     let veces = null; const nombreUnico = a => { if (!veces) { veces = new Map(); for (const x of todos()) veces.set(x.nombre, (veces.get(x.nombre) || 0) + 1); } const n = a.nombre.replace(/"/g, ''); return !a.mm && veces.get(a.nombre) > 1 ? `${n} (${a.cod})` : n; };
-    function parte(id) { const m = /^([A-Z]{3})-([pmg])$/.exec(typeof id === 'string' ? id : ''), a = m && lugar(m[1]); return a ? { a, tam: m[2] } : null; }
+    function parte(id) { const m = /^([A-Z]{3})-([pmg])(v?)$/.exec(typeof id === 'string' ? id : ''), a = m && lugar(m[1]), v = m && m[3] ? (D.VENTA || {})[m[1]] : null; return a && (v || !m[3]) ? { a, tam: m[2], v } : null; }
 
     // Atractivo de un destino: su tamaño pesa y la distancia desanima; muy cerca se va por carretera
-    const peso = (X, a, km) => Math.pow(a.mm, .42) * Math.pow(1 + km / 2500, -.9) * (a.pais === X.pais ? 1.7 : 1) * (km < 350 ? .3 + .7 * (km - 150) / 200 : 1);
+    const peso = (X, a, km, isla) => Math.pow(a.mm, .42) * Math.pow(1 + km / 2500, -.9) * (a.pais === X.pais ? 1.7 : 1) * (km < 350 && !isla ? .3 + .7 * (km - 150) / 200 : 1);
     const PEQUE = .05; // millones de viajeros al año que se suponen en los aeropuertos pequeños
     function crea(id) {
-      const q = parte(id); if (!q) return null; const X = q.a, Z = TAMANOS[q.tam];
+      const q = parte(id); if (!q) return null; const X = q.a, V0 = q.v, Z = V0 ? Object.assign({}, TAMANOS[q.tam], V0.z && { total: Math.round(TAMANOS[q.tam].total * V0.z.total / TAMANOS[V0.tam].total) }) : TAMANOS[q.tam];
       const cerca = G.filter(a => a.cod !== X.cod).map(a => ({ a, km: D.km(X, a) })).sort((x, y) => x.km - y.km), V = cerca.find(x => x.km >= 45 && x.a.mm >= 1) || cerca[0];
-      const L = cerca.filter(x => x !== V && x.km >= 150 && x.km <= 13300).map(x => Object.assign(x, { w: peso(X, x.a, x.km) })).sort((x, y) => y.w - x.w), sel = new Set();
-      for (const [a, b, n] of BANDAS) L.filter(x => x.km > a && x.km <= b).slice(0, n).forEach(x => sel.add(x));
+      const L = cerca.filter(x => (x !== V || V0 && V0.isla) && x.km >= (V0 && V0.isla ? 60 : 150) && x.km <= 13300).map(x => Object.assign(x, { w: peso(X, x.a, x.km, V0 && V0.isla) })).sort((x, y) => y.w - x.w), sel = new Set();
+      for (const [a, b, n] of BANDAS) L.filter(x => x.km > (V0 && V0.isla && a === 150 ? 0 : a) && x.km <= b).slice(0, n).forEach(x => sel.add(x));
       for (const x of L) { if (sel.size >= 46) break; sel.add(x); }
       const S = [...sel].sort((x, y) => y.w - x.w), suma = S.reduce((n, x) => n + x.w, 0), corta = S.reduce((n, x) => n + (x.km <= 4500 ? x.w : 0), 0), sitio = cl(Math.pow(suma / 110, .5), .85, 1.15), k = Z.total * sitio / Math.max(corta, .6 * suma), DEST = {}, KM = {}, zona = x => x.a.pais === X.pais ? 'esp' : x.km <= 4000 ? 'eur' : 'lej', apertura = km => Math.min(150000, Math.round((20000 + km * 14) / 5000) * 5000);
       // Una base con pocos destinos lejanos concentra en ellos a sus viajeros de largo radio. Entre 3.500 y 5.000 km el refuerzo entra poco a poco
       const lejos = S.reduce((n, x) => n + (x.km > 4500 ? k * x.w : 0), 0), F = cl(Z.total * LEJOS / Math.max(1, lejos), 1, 2.5), largo = km => 1 + (F - 1) * cl((km - 3500) / 1500, 0, 1);
       // Cualquier otro aeropuerto del mundo, con la misma cuenta de viajeros. Se calcula al pedirlo
       const mas = new Map(), extra = cod => { if (DEST[cod] || cod === X.cod) return null; if (mas.has(cod)) return mas.get(cod); const a = lugar(cod); let r = null; if (a) { const km = D.km(X, a), b = a.mm ? a : Object.assign({}, a, { mm: a.viaj || PEQUE }), w = km < 350 ? peso(X, b, 350) * Math.max(.02, .3 + .7 * (km - 150) / 200) : peso(X, b, km), f = ficha(a); r = { km, x: { nombre: nombreUnico(a), lat: a.lat, lon: a.lon, neg: f.neg, est: f.est, apertura: apertura(km), zona: zona({ a, km }), pais: a.pais, demanda: Math.round(cl(k * w * largo(km), 2, Z.max)) } }; } mas.set(cod, r); return r; };
-      for (const x of S) { const f = ficha(x.a), dem = Math.round(cl(k * x.w * largo(x.km), 8, Z.max)); DEST[x.a.cod] = { nombre: x.a.nombre, lat: x.a.lat, lon: x.a.lon, neg: f.neg, est: f.est, apertura: apertura(x.km), zona: zona(x), pais: x.a.pais, demanda: dem }; KM[x.a.cod] = x.km; }
+      for (const x of S) { const f = ficha(x.a), dem = Math.round(cl(k * x.w * largo(x.km), 8, Z.max)); DEST[x.a.cod] = { nombre: x.a.nombre, lat: x.a.lat, lon: x.a.lon, neg: V0 && V0.neg || f.neg, est: f.est, apertura: apertura(x.km), zona: zona(x), pais: x.a.pais, demanda: dem }; KM[x.a.cod] = x.km; }
       // El primer avión es el más barato con el que se llega a seis destinos que importen
       const llega = (m, n) => S.filter(x => x.km <= D.MODELOS[m].alcance * .97 && DEST[x.a.cod].demanda >= 25).length >= n, cortos = S.filter(x => x.km > 200 && x.km <= 1330).slice(0, 4).reduce((n, x) => n + DEST[x.a.cod].demanda, 0), avion = AVIONES.find(m => llega(m, 6) && (m !== 'ATR' || cortos >= 300)) || AVIONES.slice(1).find(m => llega(m, 3)) || 'A321', pista = Math.max(Z.pista, D.MODELOS[avion].pista);
       const alcanza = S.filter(x => x.km <= D.MODELOS[avion].alcance * .97), P1 = alcanza.map(x => ({ x, n: x.w * cl(x.km / 500, .5, 1) })).sort((a, b) => b.n - a.n).map(y => y.x);
@@ -54,14 +54,15 @@
       const H = S.filter(x => x.km >= 300).sort((x, y) => y.a.mm * Math.pow(1 + y.km / 2000, -1.5) - x.a.mm * Math.pow(1 + x.km / 2000, -1.5)).slice(0, 10).map(x => x.a.cod);
       const enlaza = cod => { const h = HAY.get(cod); return G.filter(a => a.cod !== cod && a.cod !== X.cod && a !== V.a).map(a => { const km = D.km(X, a), dos = D.km(h, a), r = km < 350 || dos < 250 ? 0 : cl((1.75 - (KM[cod] + dos) / km) / .55, 0, 1); return { a, n: r * Math.pow(a.mm, .45) * (DEST[a.cod] ? .6 : 1) * (a.pais === h.pais ? 1.6 : 1) / (1 + dos / 1500) }; }).sort((x, y) => y.n - x.n).slice(0, 5).filter(x => x.n > 0).map((x, i) => [x.a.nombre, 11 - 1.5 * i]); };
       const primeras = [...new Set(P1.slice(0, 2).map(x => x.a.nombre))].join(' o ');
-      return { tam: q.tam, libre: true, cod: X.cod, nombre: X.nombre, lat: X.lat, lon: X.lon, pais: pais(X.pais), caja: 900000 + (avion === 'ATR' ? 0 : avion === 'E190' ? 300000 : 700000), dificultad: Z.dificultad, pista, avion,
+      const ficha0 = { tam: q.tam, libre: true, cod: X.cod, nombre: X.nombre, lat: X.lat, lon: X.lon, pais: pais(X.pais), caja: 900000 + (avion === 'ATR' ? 0 : avion === 'E190' ? 300000 : 700000), dificultad: Z.dificultad, pista, avion,
         vecino: { nombre: V.a.nombre, cod: V.a.cod, lat: V.a.lat, lon: V.a.lon, km: V.km, atrae: +(cl(.45 - V.km / 1500, .05, .4) * Z.atrae).toFixed(3) }, tope: Z.tope, cuota: Z.cuota, primeras, metas: Z.metas, ayuda: Z.ayuda || 0, temporal: 'Temporal en la región', lema: Z.lema,
         ampliar: PISTAS.filter(p => p[0] > pista).map(p => ({ hasta: p[0], coste: p[1] })), tierra: Z.tierra, granvia: S.filter(x => x.km <= D.MODELOS.E190.alcance).slice(2, 4).map(x => x.a.cod), zonas: { '': 'Todos', esp: pais(X.pais), eur: 'Cerca', lej: 'Más de 4.000 km' }, fuera: 'a más de 4.000 km',
         ciudades: S.filter(x => x.km <= 4500).slice(0, 14).map(x => x.a.nombre), lejos: S.filter(x => x.km > 4500).slice(0, 8).map(x => x.a.nombre), nombres: ESTRELLAS, clima: est(X), hubs: H, enlaza, total: Object.values(DEST).reduce((n, a) => n + a.demanda, 0), destinos: DEST, km: KM, extra };
+      return V0 ? Object.assign(ficha0, V0.base(ficha0), { venta: 1, lema: V0.lema }) : ficha0;
     }
     // Ficha de una base, de campaña o libre. Devuelve null si no existe
     D.base = id => { if (Object.prototype.hasOwnProperty.call(D.BASES, id)) return D.BASES[id]; if (!base.has(id)) { if (base.size > 40) base.clear(); base.set(id, crea(id)); } return base.get(id); };
-    D.nombreBase = id => { const q = parte(id); return D.AEROPUERTOS[id] ? D.AEROPUERTOS[id].nombre : q ? q.a.nombre : id; };
+    D.nombreBase = id => { const q = parte(id); return D.AEROPUERTOS[id] ? D.AEROPUERTOS[id].nombre : q ? q.v ? D.base(id).nombre : q.a.nombre : id; };
     // Buscador: sin tildes, por nombre, país o código; primero los más grandes
     const llano = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); let indice = null;
     const todos = () => { resto(); return G.concat(otros); };

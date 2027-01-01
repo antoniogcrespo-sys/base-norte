@@ -50,8 +50,9 @@
       for(const ch of id)n=Math.imul(n^ch.charCodeAt(0),16777619);
       return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296};
     }
+    const dinero = s => s.caja + (s.eco ? s.eco.aire : 0);
     function* simular(estado,original,semanas=4,obras=false){
-      const c=copia(estado), caja=c.caja, tope=Math.floor(c.t/M.SEM)+semanas;
+      const c=copia(estado), caja=dinero(c), tope=Math.floor(c.t/M.SEM)+semanas;
       const stats={semanas:[],pico:0,sinPuesto:0,remolques:0,demoras:0,vuelos:0,espera:0,personas:0,seg:0,ingreso:0,perdidos:0,contratos:0};
       if(obras)c[P.ensayo]=serie;
       M.ron.pon(c,true); c.ron.vivo=false; c.rng=77131;
@@ -73,7 +74,7 @@
           }
           if(c.t%M.DIA===0){M.situar(original);yield}
         }
-        return {...stats, caja:c.caja, inversion:original.caja-caja, fin:c.fin, puestos:M.apt(c).puestos.length,
+        return {...stats, caja:dinero(c), inversion:dinero(original)-caja, fin:c.fin, puestos:M.apt(c).puestos.length,
           seg:stats.espera/Math.max(1,stats.personas),punt:stats.vuelos?1-stats.demoras/stats.vuelos:null};
       }finally{M.situar(original)}
     }

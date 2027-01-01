@@ -36,13 +36,13 @@ window.Campana=(()=>{
   }
   function portada(U){
     const s=U.s(),m=s.misionBN,n=Math.floor(s.t/M.SEM);
-    const ayuda=s.base==='LEN'?`<span>Ayuda semanal · ${n<26?'16.000 € hasta la semana 26':n<52?'8.000 € hasta la semana 52':'finalizada'}</span>`:'';
+    const ayuda=s.base==='LEN'&&!s.eco?`<span>Ayuda semanal · ${n<26?'16.000 € hasta la semana 26':n<52?'8.000 € hasta la semana 52':'finalizada'}</span>`:'';
     if(M.des().activo(s))return ayuda?`<div class="bn-line">${ayuda}</div>`:'';
     return `<div class="bn-line">${U.btn('diarioBN','',s.etapa>5?'Ver victoria y postal':'Diario y misiones')}
       ${s.apt.ofertas.some(q=>q.id===s.peticionBN)?U.btn('negociarBN',s.peticionBN,'Petición en hora punta'):''}
       ${m?`<b>${U.esc(m.nombre)} · ${m.fin?m.exito?'Logrado':'Terminado':m.racha+'/3 semanas'}</b>`:''}${ayuda}
       ${s.base==='LEN'&&s.etapa===2?U.btn('regionalBN','',s.regionalBN?'Volver a la meta de flota':'Elegir conectividad regional'):''}
-      ${s.base==='SDR'||s.etapa===5?U.btn('saltoBN','','Planificar el salto internacional'):''}</div>`;
+      ${(s.base==='SDR'||s.etapa===5)&&!Gestion.tierra(s)?U.btn('saltoBN','','Planificar el salto internacional'):''}</div>`;
   }
   function postal(s,f,esc){
     const L=f.rutas.filter(d=>D.DESTINOS[d]), xy=a=>[((a.lon-D.BASE.lon+540)%360-180)*Math.cos(D.BASE.lat*Math.PI/180),D.BASE.lat-a.lat];
@@ -63,7 +63,7 @@ window.Campana=(()=>{
     const mejor=j.mejor;
     U.dialogo(`<h2>${s.etapa>5?'¡Compañía internacional!':'Diario de la compañía'}</h2>
       <div id="postalBN"></div><div class="acc"><button id="crecerBN">Recorrer la red</button><button id="bajarBN">Guardar postal</button>${btn('luego','','Seguir jugando','pri')}</div>
-      <p class="gris">Inicio · 1 avión y ${eur(D.base(s.salida||s.base).caja)}. Hoy · ${s.aviones.length===1?'1 avión':s.aviones.length+' aviones'} y ${eur(s.caja)}. El recorrido conserva hasta 16 cambios de red.</p>
+      <p class="gris">Inicio · ${s.eco?'sin aviones, viviendo de otras aerolíneas':'1 avión y '+eur(D.base(s.salida||s.base).caja)}. Hoy · ${s.aviones.length===1?'1 avión':s.aviones.length+' aviones'} y ${eur(s.caja)}. El recorrido conserva hasta 16 cambios de red.</p>
       ${mejor?`<p>Mejor resultado de ruta registrado · ${esc(mejor.d)} · ${eur(mejor.neto)} en la semana ${mejor.n}.</p>`:''}
       ${(j.hitos||[]).map(h=>`<p><b>S${Number(h.n)}</b> · ${esc(h.texto)}</p>`).join('')}
       <article class="ficha"><h3>${activo?'En curso':'Reto opcional'} · ${esc(m.nombre)}</h3><p>${esc(m.texto)}</p>

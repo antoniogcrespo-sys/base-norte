@@ -29,7 +29,7 @@ window.Semana = (function () {
     return `<section class="parte"><h3>Cómo ha ido la semana pasada</h3><p class="titular">${u.result >= 0 ? 'Has ganado' : 'Has perdido'} <span class="${col(u.result)}">${eur(Math.abs(u.result))}</span>${I.dif != null ? `, ${eur(Math.abs(I.dif))} ${I.dif >= 0 ? 'más' : 'menos'} que la semana anterior` : ''}.</p>${T ? `<p>En las ${T.n} semanas seguidas: ${mas(T.total)}.${T.por ? ` Me he parado aquí: ${esc(T.por)}` : ''}</p>` : ''}
     ${u.malOn && u.mal ? `<p class="bn-line">Equipaje · ${cuenta(u.mal.s, 'maleta facturada', 'maletas facturadas')} · ${eur(u.mal.ing)} cobrados · ${u.mal.tar} tarde y ${u.mal.per} perdidas · ${eur(u.mal.rec + u.mal.gar)} en indemnizaciones</p>` : ''}
     ${u.asistidos?`<p class="bn-line">Asistencia a viajeros · ${u.asistidos} acompañamientos · ${eur(u.asistidos*6)} incluidos en personal.</p>`:''}
-    ${cronica(s,u)}${Object.values(u.pactosBN||{}).map(q=>`<p class="bn-line">${esc(q.aer)} · ${q.n} visitas · ${eur(q.total)} · Espera media en seguridad de todo el aeropuerto ${(u.colas.control[1]/Math.max(1,u.colas.control[0])).toFixed(1)} min · ${u.sinPuestoBN||0} vuelos propios esperaron puesto · ${u.remolquesBN||0} reubicaciones en tierra (total semanal)</p>`).join('')}${s.ron.ult.length ? dias(s.ron.ult) : ''}<div class="cols">${C.length ? `<div><h4>Lo que más cambió</h4><ul class="cambios">${C.map(c => `<li><span>${c.d ? D.DESTINOS[c.d].nombre : c.nombre}<br><small>${may(c.por)}</small></span><span class="${col(c.dif)}">${mas(c.dif)}</span></li>`).join('')}</ul></div>` : ''}${Q.length ? `<div><h4>Qué ha pasado</h4><ul class="avisos">${Q.map(a => `<li class="${a.tipo === 'info' ? '' : a.tipo}">${esc(a.texto)}${a.n > 1 ? ` (${a.n} veces)` : ''}</li>`).join('')}</ul></div>` : ''}${o ? `<div><h4>Objetivo ${s.etapa} de 5</h4><p>${o.texto}</p><p class="gris">${o.estado}</p><progress max="4" value="${s.racha}" aria-label="Semanas conseguidas"></progress><p class="gris">${s.racha} de 4 semanas</p></div>` : ''}</div><div class="acc">${btn('ir', 'compania', 'Ver las cuentas')}</div></section>`;
+    ${cronica(s,u)}${Object.values(u.pactosBN||{}).map(q=>`<p class="bn-line">${esc(q.aer)} · ${q.n} visitas · ${eur(q.total)} · Espera media en seguridad de todo el aeropuerto ${(u.colas.control[1]/Math.max(1,u.colas.control[0])).toFixed(1)} min · ${u.sinPuestoBN||0} vuelos propios esperaron puesto · ${u.remolquesBN||0} reubicaciones en tierra (total semanal)</p>`).join('')}${s.ron.ult.length ? dias(s.ron.ult) : ''}<div class="cols">${C.length ? `<div><h4>Lo que más cambió</h4><ul class="cambios">${C.map(c => `<li><span>${c.d ? D.DESTINOS[c.d].nombre : c.nombre}<br><small>${may(c.por)}</small></span><span class="${col(c.dif)}">${mas(c.dif)}</span></li>`).join('')}</ul></div>` : ''}${Q.length ? `<div><h4>Qué ha pasado</h4><ul class="avisos">${Q.map(a => `<li class="${a.tipo === 'info' ? '' : a.tipo}">${esc(a.texto)}${a.n > 1 ? ` (${a.n} veces)` : ''}</li>`).join('')}</ul></div>` : ''}${o ? `<div><h4>${Gestion.tierra(s) ? 'Tu licencia' : `Objetivo ${s.etapa} de 5`}</h4><p>${o.texto}</p><p class="gris">${o.estado}</p><progress max="4" value="${s.racha}" aria-label="Semanas conseguidas"></progress><p class="gris">${s.racha} de 4 semanas</p></div>` : ''}</div><div class="acc">${btn('ir', 'compania', 'Ver las cuentas')}</div></section>`;
   }
   // Selección breve de registros del cierre. Se puede consultar sin animación.
   function cronica(s,w) {
@@ -75,31 +75,31 @@ window.Semana = (function () {
     if(auto&&i<L.length-1)pase=setTimeout(()=>{if(el.isConnected)momento(i+1,true)},3200);
   }
   function decisiones(s) {
-    const { btn, eur, esc } = U, c = M.mundo.crisis(s), L = R.bandeja(s), I = Progreso.mejores(1, ['volar', 'precio', 'quitar', 'cambio', 'devolver']), R0 = Mesa.resumen();
-    return `<section><div class="bn-decision"><h3>Tus decisiones</h3>${btn('compararBN','','Comparar planes')}</div>${L.length ? `<ul class="bandeja">${L.slice(0,1).map(x => `<li class="${x.tono || ''}"><div><strong>${esc(x.titulo)}</strong><p>${esc(x.texto)}</p></div>${btn(x.a, x.v, x.t)}</li>`).join('')}</ul>${L.length>1?`<details><summary>Otros pendientes (${L.length-1})</summary>${L.slice(1).map(x=>`<p>${esc(x.titulo)} · ${esc(x.texto)} ${btn(x.a,x.v,x.t)}</p>`).join('')}</details>`:''}` : ''}
+    const { btn, eur, esc } = U, c = M.mundo.crisis(s), L = R.bandeja(s).concat(Gestion.pendiente(s), Mercado.pendiente(s)).sort((a, b) => (b.tono === 'mal') - (a.tono === 'mal')), [I, R0] = M.con.aire(s, () => [Progreso.mejores(1, ['volar', 'precio', 'quitar', 'cambio', 'devolver']), Mesa.resumen()]);
+    return `<section><div class="bn-decision"><h3>Tus decisiones</h3>${s.aviones.length ? btn('compararBN','','Comparar planes') : ''}</div>${L.length ? `<ul class="bandeja">${L.slice(0,1).map(x => `<li class="${x.tono || ''}"><div><strong>${esc(x.titulo)}</strong><p>${esc(x.texto)}</p></div>${btn(x.a, x.v, x.t)}</li>`).join('')}</ul>${L.length>1?`<details><summary>Otros pendientes (${L.length-1})</summary>${L.slice(1).map(x=>`<p>${esc(x.titulo)} · ${esc(x.texto)} ${btn(x.a,x.v,x.t)}</p>`).join('')}</details>`:''}` : ''}
     ${I.length || R0 ? `<h4>Ideas para ganar más</h4><ul class="bandeja">${R0}${I.map(x => `<li><div><strong>${esc(x.titulo)}</strong><p>${esc(x.texto)}${x.coste ? ` <span class="gris">Cuesta ${eur(x.coste)}.</span>` : ''}</p></div><span class="bien">+${eur(x.sem)} por semana</span>${btn(x.a, x.v || '', x.t)}</li>`).join('')}</ul>` : ''}${L.length || I.length || R0 ? '' : c ? '<p>Solo queda la crisis de arriba.</p>' : '<p>No hay nada pendiente. Puedes jugar la semana.</p>'}</section>`;
   }
   function crisis(s) { const c = M.mundo.crisis(s); return c ? `<article class="crisis"><h3>${c.titulo}</h3><p><strong>Decide antes de jugar la semana.</strong></p><p>${U.esc(c.texto)}</p>${U.salidas(c)}<p class="gris">En caja: ${U.eur(s.caja)}</p></article>` : ''; }
   function portada(s) {
     const w=s.historial.at(-1),o=M.objetivo(s),prev=s.historial.at(-2);
     const dato=(k,v)=>`<div><small>${k}</small><strong>${v}</strong></div>`;
-    return `<div class="bn-summary">${dato('Caja',U.eur(s.caja))}${dato('Último resultado',w?U.eur(w.result):'Sin cierre')}${dato('Cambio de caja',w?U.eur(w.caja-(prev?.caja??M.des().ficha(s)?.caja??DATOS.BASE.caja)):'—')}${dato('Puntualidad',w?.punt!=null?Math.round(w.punt*100)+' %':'—')}</div>
-    ${s.desafio?Estrellas.panel(s):''}${M.des().activo(s)?'':o?`<p class="bn-line"><b>Etapa ${s.etapa} · ${s.racha}/4 semanas</b>${o.texto}. ${o.estado}</p>`:'<p class="bn-line">Campaña superada · Juego libre</p>'}
+    return `<div class="bn-summary">${dato(s.eco&&s.eco.fase==='aire'?'Caja del aeropuerto':'Caja',U.eur(s.caja))}${dato('Último resultado',w?U.eur(w.result):'Sin cierre')}${dato('Cambio de caja',w?U.eur(w.caja-(prev?.caja??M.des().ficha(s)?.caja??s.eco?.caja0??DATOS.BASE.caja)):'—')}${dato('Puntualidad',w?.punt!=null?Math.round(w.punt*100)+' %':s.eco&&w?.visitas?Math.round(100-w.visTarde/w.visitas*100)+' %':'—')}</div>
+    ${s.desafio?Estrellas.panel(s):''}${M.des().activo(s)?'':o?`<p class="bn-line"><b>${Gestion.tierra(s)?s.eco.lic?'Licencia conseguida':`Licencia · ${s.racha}/4 semanas`:`Etapa ${s.etapa} · ${s.racha}/4 semanas`}</b>${o.texto}. ${o.estado}</p>`:'<p class="bn-line">Campaña superada · Juego libre</p>'}
     ${w&&w.result<0?`<p class="bn-loss">Pérdida de ${U.eur(-w.result)} · Alquiler ${U.eur(w.alq)}, estructura ${U.eur(w.estr)}, aeropuerto ${U.eur(w.netoApt)}. ${U.btn('ir','compania','Ver desglose','txt')}</p>`:''}`;
   }
   function pantalla() {
-    const s = S(), { btn } = U; if (!on()) return ''; const l = lunes(s), h = R.hoy(s), rango = `Semana del ${fecha(l)} al ${fecha(l + 6 * M.DIA)}`;
+    const s = S(), { btn } = U; if (!on()) return ''; if (Gestion.elige(s)) return `<div class="ancho semana"><h2 id="tsem" tabindex="-1">Abre tu aeropuerto: ${D.BASE.nombre}</h2>${Gestion.semana(s)}</div>`; const l = lunes(s), h = R.hoy(s), rango = `Semana del ${fecha(l)} al ${fecha(l + 6 * M.DIA)}`;
     if (jugando()) { const T = s.t % M.SEM ? s.ron.dias : s.ron.ult; return `<div class="ancho semana"><h2 id="tsem" tabindex="-1">${rango}</h2><p id="titBN" class="titular">Jugando ${DIAS[h]}</p>${dias(T, h)}</div>`; }
-    return `<div class="ancho semana"><h2 id="tsem" tabindex="-1">${rango}</h2>${s.fin ? '' : crisis(s)}${s.ron.n || s.fin ? '' : '<p class="gris intro">Juegas por semanas. Decide sin prisa: nada avanza hasta que pulses «Jugar la semana». También puedes ver cualquier día en vivo.</p>'}${s.ron.dias.length ? `<section><h3>Lo que llevas de semana</h3>${dias(s.ron.dias, h)}</section>` : ''}${portada(s)}${s.fin?'':decisiones(s)}${Campana.portada(U)}${informe(s)}${window.Puntual ? Puntual.html() : ''}
+    return `<div class="ancho semana"><h2 id="tsem" tabindex="-1">${rango}</h2>${s.fin ? '' : crisis(s)}${s.ron.n || s.fin ? '' : '<p class="gris intro">Juegas por semanas. Decide sin prisa: nada avanza hasta que pulses «Jugar la semana». También puedes ver cualquier día en vivo.</p>'}${s.ron.dias.length ? `<section><h3>Lo que llevas de semana</h3>${dias(s.ron.dias, h)}</section>` : ''}${portada(s)}${Gestion.semana(s)}${s.fin?'':decisiones(s)}${Campana.portada(U)}${informe(s)}${window.Puntual ? Puntual.html() : ''}
     ${s.fin ? '' : `<section><h3>${aMedias(s) ? 'Terminar la semana' : 'Jugar la semana'}</h3><div class="acc">${btn('jugar', 1, aMedias(s) ? 'Terminar la semana' : 'Jugar la semana', 'pri')}${btn('jugar', 4, 'Jugar 4 semanas seguidas')}</div><p class="gris">Las semanas seguidas se paran si pasa algo importante.</p>
-    <h4>Ver un día en vivo</h4><p class="gris">Los días anteriores se juegan solos. Al acabar el día, vuelves aquí.</p><div class="fichas">${DIAS.map((n, d) => d < h ? '' : btn('verdia', d, `${may(n)}<small>${cuenta(vuelosDia(s, d), 'salida tuya', 'salidas tuyas')}</small>`)).join('')}</div></section>`}
+    <h4>Ver un día en vivo</h4><p class="gris">Los días anteriores se juegan solos. Al acabar el día, vuelves aquí.</p><div class="fichas">${DIAS.map((n, d) => d < h ? '' : btn('verdia', d, `${may(n)}<small>${Gestion.tierra(s) ? cuenta(s.apt.contratos.length, 'salida', 'salidas') : cuenta(vuelosDia(s, d), 'salida tuya', 'salidas tuyas')}</small>`)).join('')}</div></section>`}
     <p class="gris cambio">${btn('anim', '', `Ver vuelos y viajeros al jugar: ${anima() ? 'sí' : 'no'}`, '', `aria-pressed="${anima()}"`)}</p><p class="gris">${s.ron.vivo ? '' : `¿Prefieres que el tiempo corra? ${btn('ritmo', 'tiempo', 'Jugar en tiempo real', 'txt')}`}</p></div>`;
   }
 
   // ---------- Jugar ----------
-  function frena() { const s = S(); if (!s.mundo.crisis) return false; U.ir('semana'); U.nota('Antes de seguir, decide qué hacer con la crisis.'); const e = document.querySelector('.crisis button:not(:disabled)'); if (e) e.focus(); return true; }
+  function frena() { const s = S(); if (Gestion.elige(s)) { U.ir('semana'); U.nota('Antes de empezar, elige con qué aerolíneas abre tu aeropuerto.'); return true; } if (!s.mundo.crisis) return false; U.ir('semana'); U.nota('Antes de seguir, decide qué hacer con la crisis.'); const e = document.querySelector('.crisis button:not(:disabled)'); if (e) e.focus(); return true; }
   function jugar(n) {
-    const s = S(); if (!on() || jugando() || s.fin || frena()) return; if (!s.aviones.some(a=>a.plan.length) && !s.semana.vuelos) {
+    const s = S(); if (!on() || jugando() || s.fin || frena()) return; if (!s.eco && !s.aviones.some(a=>a.plan.length) && !s.semana.vuelos) {
       const c=JSON.parse(JSON.stringify(s)), caja=c.caja;
       try { R.hasta(c,lunes(c)+M.SEM); } finally { M.situar(s); }
       if (!confirm('Sin vuelos propios. Variación estimada de caja hasta el domingo: '+U.eur(c.caja-caja)+'. ¿Quieres avanzar igualmente?')) return;
@@ -113,7 +113,7 @@ window.Semana = (function () {
       const base=Math.floor(s.t/M.DIA)*M.DIA;
       if(j.base!==base){
         j.base=base;j.inicio=performance.now();
-        const sal=M.panelVuelos(s).salidas.filter(q=>q.propio&&q.t>=s.t&&q.t<base+M.DIA);
+        const sal=M.panelVuelos(s).salidas.filter(q=>(q.propio||Gestion.tierra(s))&&q.t>=s.t&&q.t<base+M.DIA);
         j.foco=sal.find(q=>q.clave===String(s.ultimoPlanBN))||sal[0];
         j.dep=j.foco?.t??Math.max(s.t,base+480);
         j.desde=Math.max(s.t,j.dep-50);
@@ -129,7 +129,7 @@ window.Semana = (function () {
             a?({rodOut:'Rodaje',ida:'En vuelo',escala:'En destino',vuelta:'De regreso',rodIn:'Llegada'}[a.vuelo.fase]||'En operación'):'';
           const e=s.semana.ultimaSalida?.[a?.id];
           const cambio=s.ultimoPlanBN&&q?.clave===String(s.ultimoPlanBN)?'Horario modificado · ':'';
-          el.textContent=cambio+may(DIAS[R.hoy(s)])+' · '+U.hora(s.t%M.DIA)+' · '+(q?q.cod+' → '+q.ciudad+' · '+estado:'Operación del aeropuerto')+(e&&e.pid===+q?.clave&&e.retraso>15?' · +'+e.retraso+' min por '+e.causa:'');
+          el.textContent=cambio+may(DIAS[R.hoy(s)])+' · '+U.hora(s.t%M.DIA)+' · '+(q?q.cod+' → '+q.ciudad+(estado?' · '+estado:''):'Operación del aeropuerto')+(e&&e.pid===+q?.clave&&e.retraso>15?' · +'+e.retraso+' min por '+e.causa:'');
           if(q&&a?.vuelo?.fase==='ida')Ambiente.aviso('sale'+q.clave+'-'+base,'Despegue con destino a '+q.ciudad);
         }
         U.reloj();espera=setTimeout(tic,22);return;

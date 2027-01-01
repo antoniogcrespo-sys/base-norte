@@ -1,16 +1,16 @@
 // Motor de simulación. No sabe nada de la pantalla: avanza minuto a minuto y es reproducible.
 (function (raiz) {
-  const D = raiz.DATOS || require('./datos.js'), P = raiz.Aeropuerto || require('./aeropuerto.js'), MU = raiz.Mundo || require('./mundo.js'), AL = raiz.Aerolinea || require('./aerolinea.js'), OPS = raiz.Operaciones || require('./operaciones.js'), LAB = raiz.Investigacion || require('./investigacion.js'), AS = raiz.Asesor || require('./asesor.js'), SOC = raiz.Socios || require('./socios.js'), OB = raiz.Obras || require('./obras.js'), VT = raiz.VidaTerminal || require('./vida.js'), CAM = raiz.Cambios || require('./cambios.js'), RON = raiz.Rondas || require('./rondas.js'), ACN = raiz.Acciones || require('./acciones.js'), PUN = raiz.Puntualidad || require('./puntualidad.js'), PIS = raiz.Pista || require('./pista.js'), MA = raiz.Maletas || require('./maletas.js'), DES = raiz.Desafios || require('./desafios.js');
+  const D = raiz.DATOS || require('./datos.js'), P = raiz.Aeropuerto || require('./aeropuerto.js'), MU = raiz.Mundo || require('./mundo.js'), AL = raiz.Aerolinea || require('./aerolinea.js'), OPS = raiz.Operaciones || require('./operaciones.js'), LAB = raiz.Investigacion || require('./investigacion.js'), AS = raiz.Asesor || require('./asesor.js'), SOC = raiz.Socios || require('./socios.js'), OB = raiz.Obras || require('./obras.js'), VT = raiz.VidaTerminal || require('./vida.js'), CAM = raiz.Cambios || require('./cambios.js'), RON = raiz.Rondas || require('./rondas.js'), ACN = raiz.Acciones || require('./acciones.js'), PUN = raiz.Puntualidad || require('./puntualidad.js'), PIS = raiz.Pista || require('./pista.js'), MA = raiz.Maletas || require('./maletas.js'), DES = raiz.Desafios || require('./desafios.js'), CNC = raiz.Concesion || require('./concesion.js'), PRT = raiz.Partes || require('./partes.js'), VEN = raiz.Venta || require('./venta.js'); VEN.instala(D);
   const DIA = 1440, SEM = 7 * DIA, INICIO = Date.UTC(2027, 2, 1); // lunes 1 de marzo de 2027
   const ABRE = 360, CIERRA = 1410, FUEL = .82, EXTRA = 9, MAX_AVIONES = 30, MAX_PRESTAMO = 3000000, CUOTA = 250000;
   const cl = (x, a, b) => Math.max(a, Math.min(b, x));
   const AIRE = 15; // minutos libres que deja «Rellenar huecos» entre vuelos y antes del cierre
-  let OBR, VID, PU, PI, M_, X, C5, O6, L7, S9, B9, MAL, DS; // rivales y crisis; conexiones, cabinas y tripulaciones; slots y estadísticas. Se conectan al final
+  let OBR, VID, PU, PI, M_, X, C5, O6, L7, S9, B9, MAL, DS, CON, PAR, VE; // rivales y crisis; conexiones, cabinas y tripulaciones; slots y estadísticas. Se conectan al final
 
   function azar(s) { s.rng = (s.rng + 0x6D2B79F5) | 0; let t = Math.imul(s.rng ^ s.rng >>> 15, 1 | s.rng); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   const KM = D.KM, TAM = m => D.MODELOS[m].tam;
   // Pone los datos en la base de esta partida: destinos, distancias y pista
-  function situar(s) { const id = s.base || 'SDR', n = s.apt && s.apt.pistaMas || 0; if (D.BASE.id !== id || D.BASE.pista !== D.base(id).pista + n) D.situar(id, n); D.suma(s.destinos); }
+  function situar(s) { const id = s.base || 'SDR', n = s.apt && s.apt.pistaMas || 0; if (D.BASE.id !== id || D.BASE.pista !== D.base(id).pista + n) D.situar(id, n); D.suma(s.destinos); D.tierra = !!s.eco; }
   const precioRef = d => Math.round(38 + KM[d] * .053);
   const bloque = (m, d) => Math.round((D.MODELOS[m].extra + KM[d] / D.MODELOS[m].vel * 60) / 5) * 5;
   // Duración total de una ida y vuelta: dos vuelos, escala y preparación en base
@@ -41,12 +41,14 @@
   const regRuta = (s, d) => s.semana.rutas[d] || (s.semana.rutas[d] = rutaVacia());
 
   function nueva(nombre, semilla, base, t) {
-    base = D.base(base) ? base : 'SDR'; D.situar(base); D.suma([]); const M0 = D.BASE.avion || 'ATR';
+    base = D.base(base) ? base : 'SDR'; D.tierra = false; D.situar(base); D.suma([]); const M0 = D.BASE.avion || 'ATR';
     const s = { v: 1, base, nombre: nombre || 'Alas del Norte', t: t || 345, caja: D.BASE.caja, prestamo: 0, rng: semilla == null ? (Math.random() * 2 ** 31) | 0 : semilla, rep: 50, aviones: [], rutas: {}, semana: semanaVacia(), historial: [], avisos: [], nid: 1, etapa: 1, racha: 0, rojos: 0, fin: false, sat: 55, apt: P.nuevo(), cia: C5.nueva(), ops: O6.nuevo(), lab: L7.nuevo(), bol: B9.nuevo() }; if (D.BASE.libre) s.salida = base; L7.sincroniza(s);
     alta(s, M0, 0); s.aviones[0].puesto = P.elegirPuesto(s, M0).id; P.ofertas(s, () => azar(s)); X.nuevo(s); C5.ofertas(s, () => azar(s));
-    aviso(s, `Tu primer avión ya está en ${D.BASE.nombre}. Abre una ruta para empezar.`, 'info');
+    if (!D.BASE.venta) aviso(s, `Tu primer avión ya está en ${D.BASE.nombre}. Abre una ruta para empezar.`, 'info');
     return s;
   }
+  // Empezar sin aviones, con un aeropuerto que vive de otras aerolíneas
+  function nuevaTierra(nombre, semilla, base) { const s = nueva(nombre, semilla, base); D.tierra = true; return CON.nueva(s); }
   // Adapta las partidas guardadas con versiones anteriores del aeropuerto
   function migrar(s) {
     if (!s.base) s.base = 'SDR'; situar(s);
@@ -86,8 +88,8 @@
   function demanda(s, d, vuelos, o) {
     o = o || {}; const Z = D.DESTINOS[d], r = s.rutas[d], precio = o.precio || (r && r.precio) || precioRef(d);
     const mat = o.mat == null ? (r ? r.mat : 1) : o.mat, m = o.mes == null ? mes(s.t) : o.mes;
-    const dias = [...new Set(vuelos.map(v => v.dia))].sort(), riv = X.presion(s, d), yo = riv ? X.mia(s, d, precio) : 1, EF = new Map(), conf = v => { if (v.avion && !EF.has(v.avion)) EF.set(v.avion, C5.efectos(s, v.avion)); return C5.confort(s, v, d, Z.neg, EF.get(v.avion)); };
-    const base = Z.demanda * D.TEMPORADA[Z.est][m] * (X.promo(s, d) ? 1.15 : 1) * L7.k(s).dem * apt(s).tiron * (.75 + s.rep / 200) * mat * Math.min(2.5, Math.pow((precio + MAL.gusto(s)) / precioRef(d), -1.7));
+    const dias = [...new Set(vuelos.map(v => v.dia))].sort(), riv = X.presion(s, d) + (s.eco ? CON.presion(s, d) : 0), yo = riv ? X.mia(s, d, precio) : 1, EF = new Map(), conf = v => { if (v.avion && !EF.has(v.avion)) EF.set(v.avion, C5.efectos(s, v.avion)); return C5.confort(s, v, d, Z.neg, EF.get(v.avion)); };
+    const base = Z.demanda * D.TEMPORADA[Z.est][m] * (D.BASE.tempo ? D.BASE.tempo[m] : 1) * (X.promo(s, d) ? 1.15 : 1) * L7.k(s).dem * (s.eco ? CON.tiron(s) * CON.mercado(s, d) : 1) * apt(s).tiron * (.75 + s.rep / 200) * mat * Math.min(2.5, Math.pow((precio + MAL.gusto(s)) / precioRef(d), -1.7));
     return vuelos.map(v => {
       const i = dias.indexOf(v.dia), ant = dias.length === 1 ? 7 : (v.dia - dias[(i + dias.length - 1) % dias.length] + 7) % 7;
       // Quien no encuentra vuelo un día puede esperar, pero solo una parte lo hace
@@ -115,15 +117,17 @@
   }
   // Un avión propio no paga alquiler, pero sí seguro y grandes revisiones
   const alqAvion = a => Math.round(D.MODELOS[a.modelo].alquiler * (a.propio != null ? .45 : 1)), alquilerSemanal = s => s.aviones.reduce((n, a) => n + alqAvion(a), 0);
-  const estructura = s => 10000 + s.aviones.filter(a => !a.rel).length * 5000 + Object.keys(s.rutas).length * 2000;
+  const estructura = s => (s.eco && s.eco.fase !== 'aire' ? 4000 : 10000) + s.aviones.filter(a => !a.rel).length * 5000 + Object.keys(s.rutas).length * 2000;
 
   // ---------- Decisiones ----------
   const mal = m => ({ ok: false, msg: m }), bien = x => Object.assign({ ok: true }, x);
+  // Viajeros con los que empieza una ruta nueva, sobre 1. Si alguien ya la vuela desde aquí, la gente la conoce
+  const mat0 = (s, d) => Math.max(L7.k(s).mat ? .75 : .55, s.eco ? CON.conocida(s, d) : 0);
   function abrirRuta(s, d) {
     if (!D.DESTINOS[d] || s.rutas[d]) return mal('Esa ruta ya está abierta.');
     if (!Object.keys(D.MODELOS).some(m => KM[d] <= D.MODELOS[m].alcance)) return mal('Ningún avión llega tan lejos.'); const c = D.DESTINOS[d].apertura; if (s.caja < c) return mal('No tienes dinero suficiente para abrirla.');
     if (!D.enLista(d)) { s.destinos = (s.destinos || []).concat(d); D.suma(s.destinos); }
-    inversionBN(s,'Apertura · '+D.DESTINOS[d].nombre,c);s.caja -= c; s.semana.inv += c; s.rutas[d] = { precio: precioRef(d), mat: L7.k(s).mat ? .75 : .55, desde: s.t }; return bien();
+    inversionBN(s,'Apertura · '+D.DESTINOS[d].nombre,c);s.caja -= c; s.semana.inv += c; s.rutas[d] = { precio: precioRef(d), mat: mat0(s, d), desde: s.t }; if (s.eco) CON.entras(s, d); return bien();
   }
   function cerrarRuta(s, d) { if (!s.rutas[d]) return mal('La ruta no existe.'); s.aviones.forEach(a => a.plan = a.plan.filter(p => p.dest !== d)); delete s.rutas[d]; return bien(); }
   function fijarPrecio(s, d, p) { if (!s.rutas[d] || !Number.isFinite(+p)) return mal('Precio no válido.'); const r = precioRef(d); s.rutas[d].precio = cl(Math.round(+p), Math.round(r * .4), Math.round(r * 2.5)); return bien(); }
@@ -290,14 +294,15 @@
     dias.forEach((L, dia) => { L.sort((a, b) => a.t - b.t); let fin = 0; L.forEach((e, i) => { n++; let p = 0; for (let j = i; j >= 0 && e.t - L[j].t < 60; j--) p += L[j].pax; const k = capacidad(s, Math.max(240, e.t - 60)), uso = k.cap ? p / k.cap : p ? 9 : 0; if (uso > pico.uso) pico = { pax: p, uso, dia, t: e.t, cap: k.cap, freno: k.freno }; const w = Math.max(0, fin - e.t); cola += w; if (w > peor.min) peor = { min: w, dia, t: e.t }; fin = Math.max(fin, e.t) + (s.apt.p2 ? c.ocup / 2 : c.ocup); }); });
     return { pico, cola, peor, movimientos: n };
   }
-  const entrada = m => D.MODELOS[m].entrada || D.MODELOS[m].alquiler * 4;
+  // Empezando con el aeropuerto, cada avión que añades a la flota pide una entrada mayor
+  const entrada = (m, s) => Math.round((D.MODELOS[m].entrada || D.MODELOS[m].alquiler * 4) * (D.tierra ? CNC.PAGO + CNC.SUBE * Math.min(8, s ? s.aviones.length : 0) : 1));
   // Dinero que quedaría tras alquilarlo si no llega a cubrir cuatro semanas de alquileres y estructura; si llega, null
-  const justo = (s, m, coste) => { const q = s.caja - (coste == null ? entrada(m) : coste); return q < 4 * (alquilerSemanal(s) + D.MODELOS[m].alquiler + estructura(s)) ? q : null; };
+  const justo = (s, m, coste) => { const q = s.caja - (coste == null ? entrada(m, s) : coste); return q < 4 * (alquilerSemanal(s) + D.MODELOS[m].alquiler + estructura(s)) ? q : null; };
   function alquilar(s, m) {
     if (s.aviones.length >= MAX_AVIONES) return mal('Has llegado al máximo de treinta aviones.');
     if (D.MODELOS[m].pista > D.BASE.pista) return mal(`Necesita una pista de ${D.MODELOS[m].pista.toLocaleString('es-ES', { useGrouping: 'always' })} metros.`);
     if (!cabe(s, m)) return mal(TAM(m) === 3 ? 'No queda un puesto de largo radio libre en el aeropuerto. Construye uno primero.' : TAM(m) === 2 ? 'No queda un puesto grande libre en el aeropuerto. Construye uno primero.' : 'No quedan puestos libres en el aeropuerto. Construye uno primero.');
-    const c = entrada(m); if (s.caja < c) return mal('No tienes dinero para el pago inicial.');
+    const c = entrada(m, s); if (s.caja < c) return mal('No tienes dinero para el pago inicial.');
     inversionBN(s,'Entrada · '+D.MODELOS[m].nombre,c);s.caja -= c; s.semana.inv += c; const a = alta(s, m, 5 * DIA); aviso(s, `${a.nombre} (${D.MODELOS[m].nombre}) llegará en cinco días.`); return bien({ avion: a });
   }
   function devolver(s, id) {
@@ -325,7 +330,7 @@
   const riesgo = (s, a) => { const E = C5.efectos(s, a.id); return .13 * apt(s).averias * L7.k(s).averias * (1 - .25 * E.puntual - .15 * E.exp); };
   const retraso = (s, a, v) => {
     const extraer=s[P.ensayo]?s[P.ensayo]('demora/'+v.pid+'/'+(v.dep??v.dep0)+'/'+!!v.fase):()=>azar(s);
-    return extraer() < riesgo(s, a) + .45 * Math.max(X.temporal(s), VID.niebla(s)) * (apt(s).ils ? .5 : 1) ? 10 + Math.floor(extraer() ** 2 * 75) : 0; };
+    return extraer() < riesgo(s, a) + .45 * Math.max(X.temporal(s), VID.niebla(s), P.helada(s)) * (apt(s).ils ? .5 : 1) ? 10 + Math.floor(extraer() ** 2 * 75) : 0; };
   // Reservas de un trayecto: viajeros que querrían volar
   function reservas(s, a, x, vuelta) {
     const vs = vuelosRuta(s, x.dest); let i = vs.findIndex(q => q.id === x.pid);
@@ -376,7 +381,7 @@
       const x = { av: b.id, pid: p.id, dest: p.dest, dia, hoy, hora: p.dep, dep: hoy * DIA + p.dep, precio: s.rutas[p.dest].precio }; x.q = reservas(s, a, x, false); if (b !== a) { x.due = a.id; x.av1 = 0; s.semana.cub = (s.semana.cub || 0) + 1; aviso(s, `${b.nombre} sale de la reserva y cubre el vuelo a ${D.DESTINOS[p.dest].nombre}, porque ${a.nombre} está averiado.`, 'bien'); } const pl = C5.plazas(b), Q = S9.asientos(s, p.id, p.dest, pl, 'o'), qs = Q ? Q.sitio : 0; x.pax = Math.min(Math.max(0, pl - qs - Math.min(pl, C5.cuenta(C5.lista(s, p.id, 'b')))), x.q) + (Q ? Q.n : 0); if (Q) { x.q += Q.n; x.soc = Q; } const vu = P.crearVuelo(s, () => azar(s), x); if (!b.puesto) P.anuncia(s, vu, b.modelo);
     }
   }
-  const usarPista = (s, ajeno, sale) => { O6.movimiento(s, ajeno); const C = apt(s); s.apt[s.apt.p2 && !sale ? 'pista2' : 'pista'] = s.t + (sale ? C.ocD : C.ocA) + (s.apt.obraPista ? 1 : 0) + Math.round((C.ils ? 2 : 4) * Math.max(X.temporal(s), VID.niebla(s))); };
+  const usarPista = (s, ajeno, sale) => { O6.movimiento(s, ajeno); const C = apt(s); s.apt[s.apt.p2 && !sale ? 'pista2' : 'pista'] = s.t + (sale ? C.ocD : C.ocA) + (s.apt.obraPista ? 1 : 0) + Math.round((C.ils ? 2 : 4) * Math.max(X.temporal(s), VID.niebla(s), P.helada(s))); };
   // Cancelación por avería o temporal: el viajero recibe un cambio de billete
   function anular(s, p, d, hoy, rep) { p.ult = hoy; P.apunta(s, p.id, { can: 'Cancelado' }); const r = regRuta(s, d); s.semana.canc++; r.canc++; s.caja -= 900; s.semana.tasas += 900; r.gasto += 900; s.rep = Math.max(5, s.rep - rep); }
   // Busca puesto; si hace falta uno grande, remolca un avión pequeño a otro sitio
@@ -476,10 +481,11 @@
   const netoApt = w => (w.com || 0) + (w.coches || 0) + (w.contr || 0) - (w.apt || 0) - (w.suel || 0);
   // La región apoya a los aeropuertos pequeños el primer año: completa seis meses y la mitad otros seis
   const salida = s => D.base(s.salida || s.base || 'SDR'); // los objetivos y las ayudas son los del tamaño con el que se empezó
-  const ayuda = s => { const n = salida(s).ayuda || 0, sem = Math.round(s.t / SEM); return sem <= 26 ? n : sem <= 52 ? n / 2 : 0; };
+  const ayuda = s => { if (s.eco) { PAR.cobra(s, s.semana); return CON.cobraSubs(s); } const n = salida(s).ayuda || 0, sem = Math.round(s.t / SEM); return sem <= 26 ? n : sem <= 52 ? n / 2 : 0; };
   // Objetivo de la etapa actual, con su estado en palabras
   function objetivo(s) {
     if (DS.activo(s)) return null; // durante un desafío mandan sus metas
+    if (CON.tierra(s)) return CON.meta(s);
     const B = salida(s), F = B.fuera || 'fuera de Europa', G = B.metas, w = s.historial[s.historial.length - 1], n = Object.keys(s.rutas).length, e = x => Math.round(x).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €', p = x => Math.round(x * 100) + ' %', gana = !!w && w.result > 0;
     if (s.etapa === 1) return { texto: 'Tres rutas con beneficio tras alquiler y al menos 4 trayectos cada una, durante 4 semanas seguidas', estado: w ? `La última semana tuviste ${w.rentables}. Cuenta el alquiler del avión.` : 'Se comprueba cada domingo a medianoche.', cumple: !!w && w.rentables >= 3 };
     if (s.etapa===2&&s.base==='LEN'&&s.regionalBN){
@@ -495,7 +501,7 @@
   // Crecer en el juego libre: más viajeros y mejor pista convierten el aeropuerto en uno del tamaño siguiente
   function tamano(s) {
     const B = D.base(s.base || 'SDR'); if (!B.libre) return null; const T = D.LIBRE.TAMANOS, u = D.LIBRE.SUBE[B.tam], w = s.historial[s.historial.length - 1], o = { tam: B.tam, nombre: T[B.tam].nombre, total: B.total, sig: null }; if (!u) return o;
-    const id = B.cod + '-' + u.a, N = D.base(id); return Object.assign(o, { sig: { id, nombre: T[u.a].nombre, total: N.total, pista: N.pista, pax: u.pax, tienes: w ? w.pax : 0, semanas: s.crece || 0, okPista: D.BASE.pista >= N.pista } });
+    const id = B.cod + '-' + u.a + (B.venta ? 'v' : ''), N = D.base(id); return Object.assign(o, { sig: { id, nombre: T[u.a].nombre, total: N.total, pista: N.pista, pax: u.pax, tienes: w ? w.pax : 0, semanas: s.crece || 0, okPista: D.BASE.pista >= N.pista } });
   }
   function crecer(s) {
     const c = tamano(s), g = c && c.sig; if (!g) return; s.crece = g.tienes >= g.pax ? Math.min(4, (s.crece || 0) + 1) : 0; if (s.crece < 4 || !g.okPista) return;
@@ -557,21 +563,22 @@
       const dias = cl((s.t - a.entrega) / DIA, 0, 7), alq = alqAvion(a) * dias / 7; w.alq += alq;
       const u = w.av[a.id] || {}, tot = Object.values(u).reduce((x, y) => x + y, 0); for (const d in u) regRuta(s, d).alq += alq * u[d] / tot;
     }
-    if (w.mal && MAL.activo(s)) w.malOn = 1; VID.cierre(s, w); w.estr = estructura(s); w.int = s.prestamo * .09 / 52; w.apt = apt(s).mant; w.suel = P.sueldos(s.apt) + (w.asistidos||0)*6 + PUN.PAGO * (w.refu || 0); w.ayuda = ayuda(s); C5.costes(s); const div = B9.cobra(s); s.caja += div; s.caja -= w.alq + w.estr + w.int + w.apt + w.suel + w.ali + w.tri + w.comp + w.acu - w.ayuda;
+    if (w.mal && MAL.activo(s)) w.malOn = 1; VID.cierre(s, w); w.estr = estructura(s); w.int = s.prestamo * .09 / 52; w.apt = apt(s).mant; w.suel = P.sueldos(s.apt) + (w.asistidos||0)*6 + PUN.PAGO * (w.refu || 0); w.ayuda = ayuda(s); C5.costes(s); const div = B9.cobra(s); s.caja += div; s.caja -= w.alq + w.estr + w.int + w.apt + w.suel + w.ali + w.tri + w.comp + w.acu - w.ayuda; if (s.eco) CON.cierra(s, w, w.alq + w.estr + w.ali + w.tri + w.comp + w.acu);
     w.result = w.ing - w.comb - w.trip - w.mant - w.tasas - w.serv - w.ali - w.tri - w.comp - w.acu + w.cms - w.alq - w.estr - w.int - (w.cris || 0) - (w.mkt || 0) - (w.lab || 0) + (w.ayuda || 0) + netoApt(w) + div; const divp = B9.pagan(s, w.result); w.result -= divp; s.caja -= divp; w.caja = s.caja; w.punt = w.vuelos ? 1 - w.tarde / w.vuelos : null;
     let rent = 0; for (const d in w.rutas) { const r = w.rutas[d]; r.neto = r.ing - r.gasto - r.alq; if (r.neto > 0 && r.vuelos > 3) rent++; } w.rentables = rent;
     if (w.satN > 30) s.sat = cl(s.sat * .4 + .6 * w.satS / w.satN, 5, 100); w.sat = s.sat; w.netoApt = netoApt(w);
     if (w.vuelos) { let caro = 0, n = 0; for (const d in s.rutas) { caro += s.rutas[d].precio / precioRef(d); n++; } s.rep = cl(s.rep + (cl(92 * w.punt - 12 - 25 * (n ? caro / n - 1 : 0) + .35 * (s.sat - 55) + C5.fama(s), 10, 95) - s.rep) * .12, 5, 98); }
     for (const d in s.rutas) { const v = w.rutas[d]; s.rutas[d].mat = v && v.vuelos ? Math.min(1, s.rutas[d].mat + (L7.k(s).mat ? .12 : .07)) : Math.max(.45, s.rutas[d].mat - .05); }
     const A = s.apt; for (const m of A.objs) { if (m.venta != null) { m.antes = m.venta; m.venta = 0; } if (m.cli != null) { m.cliA = m.cli; m.cli = 0; } } for (const f of A.filas || []) { f.pico0 = f.sem ? f.pico || 0 : null; f.pico = 0; f.sem = (f.sem || 0) + 1; }
-    for (const c of A.contratos.slice()) { if (s.t <= c.desde) continue; c.semanas--; if (c.semanas > 0) continue; if (c.vuelos && c.tarde / c.vuelos < .3) { c.semanas = 12; c.tarifa = Math.round(c.tarifa * 1.04 / 10) * 10; c.vuelos = c.tarde = 0; aviso(s, `${c.aer} renueva su contrato por 12 semanas y paga algo más.`, 'bien'); } else { P.romper(s, c.id); aviso(s, `${c.aer} no renueva su contrato: demasiados retrasos.`, 'mal'); } }
-    if (Math.round(s.t / SEM) % 2 === 0) { P.ofertas(s, () => azar(s)); X.ofertas(s); }
+    if (s.eco) CON.semana(s, w); else for (const c of A.contratos.slice()) { if (s.t <= c.desde) continue; c.semanas--; if (c.semanas > 0) continue; if (c.vuelos && c.tarde / c.vuelos < .3) { c.semanas = 12; c.tarifa = Math.round(c.tarifa * 1.04 / 10) * 10; c.vuelos = c.tarde = 0; aviso(s, `${c.aer} renueva su contrato por 12 semanas y paga algo más.`, 'bien'); } else { P.romper(s, c.id); aviso(s, `${c.aer} no renueva su contrato: demasiados retrasos.`, 'mal'); } }
+    if (Math.round(s.t / SEM) % 2 === 0) { if (!s.eco) P.ofertas(s, () => azar(s)); if (!CON.tierra(s)) X.ofertas(s); }
     w.rep = s.rep; delete w.av; delete w.ultimaSalida; s.historial.push(w); O6.poda(s); w.cuota = X.semana(s); B9.repaso(s); if (s.historial.length > 104) s.historial.shift(); s.semana = semanaVacia();
-    if (w.vuelos) aviso(s, `Semana cerrada: ${w.result >= 0 ? 'ganas' : 'pierdes'} ${Math.abs(Math.round(w.result)).toLocaleString('es-ES', { useGrouping: 'always' })} €.`, w.result >= 0 ? 'bien' : 'mal');
+    if (w.vuelos || s.eco) aviso(s, `Semana cerrada: ${w.result >= 0 ? 'ganas' : 'pierdes'} ${Math.abs(Math.round(w.result)).toLocaleString('es-ES', { useGrouping: 'always' })} €.`, w.result >= 0 ? 'bien' : 'mal');
     C5.repaso(s, () => azar(s), Math.round(s.t / SEM) % 2 === 0); S9.repaso(s); s.rojos = s.caja < 0 ? s.rojos + 1 : 0;
     if (s.rojos >= 4) { s.fin = true; aviso(s, 'Cuatro semanas sin dinero: la compañía ha quebrado.', 'mal', true); }
     else if (s.rojos) aviso(s, `Estás en números rojos. Te ${4 - s.rojos === 1 ? 'queda 1 semana' : `quedan ${4 - s.rojos} semanas`} para recuperarte.`, 'mal', true);
     const O = objetivo(s); s.racha = O && O.cumple ? s.racha + 1 : 0;
+    if (s.racha >= 4 && !s.fin && CON.tierra(s)) CON.licencia(s);
     if (s.racha >= 4 && !s.fin) { s.racha = 0; s.etapa++; aviso(s, LOGRO(s), 'bien', true); }
     bitacoraBN(s,w);
     crecer(s); DS.cierre(s, w);
@@ -582,12 +589,12 @@
     const antes = s.avisos.length ? s.avisos[0].id : 0;
     for (let i = 0; i < minutos && !s.fin; i++) {
       s.t++; if (s.t % SEM === 0) cerrarSemana(s);
-      const A = s.apt, w = s.semana, antesT = w.com + w.coches, az = () => azar(s); if (s.t % 5 === 0) { abrirVuelos(s); cubre(s); }
+      const A = s.apt, w = s.semana, antesT = w.com + w.coches, az = () => azar(s); if (s.t % 5 === 0) CON.aire(s, () => { abrirVuelos(s); cubre(s); });
       for (const q of PI.diario(s)) { w.obraBN??={t:s.t,texto:q}; aviso(s, `Obra terminada: ${q.toLowerCase()}.`, 'bien', true); }
       if (A.obraPista && s.t >= A.obraPista.listo) { A.pistaMas = (A.pistaMas || 0) + A.obraPista.m; A.pistaN = (A.pistaN || 0) + 1; delete A.obraPista; w.obraBN??={t:s.t,texto:'Ampliación de pista'}; situar(s); aviso(s, `La pista ya mide ${D.BASE.pista.toLocaleString('es-ES', { useGrouping: 'always' })} metros.`, 'bien', true); }
       X.tick(s); VID.tick(s); MAL.tick(s); P.tick(s, az); s.caja += w.com + w.coches - antesT;
       if (s._obras) { const n = [...new Set(s._obras)].map(k => k === 'edificio' ? 'edificio' : k.startsWith('tierra:') ? P.TIERRAS[k.slice(7)].nombre.toLowerCase() : P.TIPOS[k].nombre.toLowerCase()); delete s._obras; if(n.length)w.obraBN??={t:s.t,texto:n.join(', ')}; if (n.length) aviso(s, `Obra terminada: ${n.join(', ')}.`, 'bien'); }
-      const mueve = () => { for (const a of s.aviones.slice()) { if (s.t === a.entrega && !a.rel) aviso(s, `${a.nombre} ya está en ${D.BASE.nombre}, listo para volar.`, 'bien', true); moverAvion(s, a); } }, primero = s.ops.prio === 'propios'; if (primero) mueve();
+      const mueve = () => { for (const a of s.aviones.slice()) { if (s.t === a.entrega && !a.rel) aviso(s, `${a.nombre} ya está en ${D.BASE.nombre}, listo para volar.`, 'bien', true); CON.aire(s, () => moverAvion(s, a)); } }, primero = s.ops.prio === 'propios'; if (primero) mueve();
       O6.mira(s); if (s.t % DIA === 600) O6.diario(s, az); if (s.t % DIA === 300) L7.diario(s); if (s.t % DIA === 1435) S9.diario(s);
       P.visitas(s, az, PLAZAS, sale => usarPista(s, 1, sale), k => C5.enlaza(s, C5.lista(s, k, 'a').filter(x => C5.vigente(s, x)))); if (s._desvio) { aviso(s, `${s._desvio} se ha desviado: no había puesto libre.`, 'mal'); delete s._desvio; }
       if (!primero) mueve();
@@ -698,6 +705,10 @@
   B9 = ACN.crear(D, P, { RIVALES: MU.RIVALES, SOCIOS: SOC.SOCIOS, MAX_AVIONES, aviso, valorAvion, rotacion, puede, precioRef, vuelosRuta, mejorPrecio, programar, alta, alojan: (s, L) => alojar(apt(s), L), total: s => C5.total(s), retira: (s, k) => X.retira(s, k) });
   S9 = SOC.crear(D, P, { noche, parte, KM, precioRef, bloque, vuelosRuta, mes, aviso, plazas: a => C5.plazas(a), espera: t => C5.espera(t), locales: s => C5.locales(s), enlaces: (s, d, l) => C5.enlaces(s, d, l), total: s => C5.total(s), margen: (s, d) => EXTRA + L7.k(s).extra - 9 - C5.costeServ(s, d) });
   O6 = OPS.crear(D, P, { llega, diasLibres, comprobar, aviso, total: s => C5.total(s), firmar: (s, id) => X.firmar(s, id), rival: (s, az) => X.puja(s, az) });
-  const M = { obr: () => OBR, vid: () => VID, mal: () => MAL, des: () => DS, modernizar, pis: () => PI, PUN, pun: () => PU, mejorSemana, semanaDe, largo, noche, llega, cabeDep, buenaHora, enVuelo, ULTIMA, bol: B9, ACN, separaRapida, pasaportes, consejoColas, fila, quitaFila, ajustaFila, ordenaColas, polivalente, costeColas, venderVarios, revender, comprarTierra, estampar, guardarPlano, cia: C5, AL, soc: S9, SOC, lab: L7, LAB, plazas: a => C5.plazas(a), situar, tamano, panelVuelos, ajenos, siglas, objetivo, comprar, valorAvion, alqAvion, ampliacion, alargar, titulo: t => X.titulo(t), apt, giroBase, migrar, cabe, construir, edificar, moverObjeto, valorVenta, vender, pasarela, contratar, capacidad, diasLibres, netoApt, mundo: X, RIVALES: MU.RIVALES, TITULOS: MU.TITULOS, CAMPANA: MU.CAMPANA, firmar: (s, id) => X.firmar(s, id), romper: (s, id) => P.romper(s, id), analizar, informe, umbral, umbralPrevisto, mejorPrecio, ops: O6, OPS, consejos, aplicar, DIA, SEM, ABRE, CIERRA, MAX_AVIONES, MAX_PRESTAMO, CUOTA, KM, EXTRA, precioRef, bloque, rotacion, vueltaAcasa, puede, fecha, mes, nueva, demanda, prever, vuelosRuta, alquilerSemanal, estructura, justo, abrirRuta, cerrarRuta, fijarPrecio, avion, comprobar, programar, mover, quitar, vaciar, repetirDia, rellenar, entrada, alquilar, devolver, pedir, pagar, avanzar, explicar, atractivo };
-  M.asesor = AS.crear(D, P, M); M.ron = RON.crear(D, M); M.cam = CAM.crear(D, P, Object.assign(M, { alta, aviso })); OBR = OB.crear(D, P, { paga, alojar, pobre }); VID = VT.crear(D, P, { pobre, aviso }); MAL = MA.crear(D, P, { paga, pobre, construir, vender, valor: valorVenta, copia: s => M.asesor.copia(s), neto: s => M.asesor.neto(s) }); Object.assign(P.gancho, MAL.gancho); PI = PIS.crear(D, P, { paga, franjas: (s, oc) => O6.franjas(s, oc) }); PU = PUN.crear(D, P, { pista: s => PI.estado(s), CIERRA, MAX: MAX_AVIONES, bloque, noche, llega, giroBase, riesgo, puede, plazas: a => C5.plazas(a), total: s => C5.total(s), comprobar, quitar, mover, avion, cabe, entrada, quieto: (s, a) => M.cam.quieto(s, a), colas: s => consejoColas(s), costeLab: (s, id) => L7.costeSem(s, id) * LAB.PROYECTOS[id].sem, libreLab: (s, id) => !!s.lab && L7.libre(s, id) }); DS = DES.crear(D, P, M); M_ = M; raiz.Motor = M; if (typeof module !== 'undefined') module.exports = M;
+  CON = CNC.crear(D, P, { azar, aviso, ven: () => VE, ops: () => O6, cumple: OPS.CUMPLE, par: () => PAR, vuelos: (s, d) => vuelosRuta(s, d), ref: precioRef }); PAR = PRT.crear(D, P, { con: () => CON }); VE = VEN.crear(D, P, { con: () => CON, INICIO, nueva, aviso, valorAvion, alojan: (z, L) => alojar(P.calc(z.apt), L), cobro: (s, k, n) => B9.cobro(s, k, n), bolsa: s => B9.nuevo(s), esRival: k => B9.esRival(k), retira: (s, k) => X.retira(s, k), sincroniza: s => L7.sincroniza(s) });
+  const M = { con: CON, par: PAR, ven: VE, mat0, nuevaTierra, obr: () => OBR, vid: () => VID, mal: () => MAL, des: () => DS, modernizar, pis: () => PI, PUN, pun: () => PU, mejorSemana, semanaDe, largo, noche, llega, cabeDep, buenaHora, enVuelo, ULTIMA, bol: B9, ACN, separaRapida, pasaportes, consejoColas, fila, quitaFila, ajustaFila, ordenaColas, polivalente, costeColas, venderVarios, revender, comprarTierra, estampar, guardarPlano, cia: C5, AL, soc: S9, SOC, lab: L7, LAB, plazas: a => C5.plazas(a), situar, tamano, panelVuelos, ajenos, siglas, objetivo, comprar, valorAvion, alqAvion, ampliacion, alargar, titulo: t => X.titulo(t), apt, giroBase, migrar, cabe, construir, edificar, moverObjeto, valorVenta, vender, pasarela, contratar, capacidad, diasLibres, netoApt, mundo: X, RIVALES: MU.RIVALES, TITULOS: MU.TITULOS, CAMPANA: MU.CAMPANA, firmar: (s, id) => X.firmar(s, id), romper: (s, id) => P.romper(s, id), analizar, informe, umbral, umbralPrevisto, mejorPrecio, ops: O6, OPS, consejos, aplicar, DIA, SEM, ABRE, CIERRA, MAX_AVIONES, MAX_PRESTAMO, CUOTA, KM, EXTRA, precioRef, bloque, rotacion, vueltaAcasa, puede, fecha, mes, nueva, demanda, prever, vuelosRuta, alquilerSemanal, estructura, justo, abrirRuta, cerrarRuta, fijarPrecio, avion, comprobar, programar, mover, quitar, vaciar, repetirDia, rellenar, entrada, alquilar, devolver, pedir, pagar, avanzar, explicar, atractivo };
+  M.asesor = AS.crear(D, P, M); M.ron = RON.crear(D, M); M.cam = CAM.crear(D, P, Object.assign(M, { alta, aviso })); OBR = OB.crear(D, P, { paga, alojar, pobre }); VID = VT.crear(D, P, { pobre, aviso }); MAL = MA.crear(D, P, { paga, pobre, construir, vender, valor: valorVenta, copia: s => M.asesor.copia(s), neto: s => M.asesor.neto(s) }); Object.assign(P.gancho, MAL.gancho); PI = PIS.crear(D, P, { paga, franjas: (s, oc) => O6.franjas(s, oc) }); PU = PUN.crear(D, P, { pista: s => PI.estado(s), CIERRA, MAX: MAX_AVIONES, bloque, noche, llega, giroBase, riesgo, puede, plazas: a => C5.plazas(a), total: s => C5.total(s), comprobar, quitar, mover, avion, cabe, entrada, quieto: (s, a) => M.cam.quieto(s, a), colas: s => consejoColas(s), costeLab: (s, id) => L7.costeSem(s, id) * LAB.PROYECTOS[id].sem, libreLab: (s, id) => !!s.lab && L7.libre(s, id) }); DS = DES.crear(D, P, M);
+  // Lo que compra la aerolínea sale de su caja cuando hay dos
+  for (const [o, L] of [[M, ['abrirRuta', 'alquilar', 'devolver', 'comprar']], [X, ['promocionar']], [C5, ['contratar', 'despedir', 'entrar', 'salir', 'cambiarCabina', 'aplicar']], [S9, ['firmar']], [M.cam, ['sustituir', 'anular', 'aplicar']], [CON, ['ceder']]]) for (const k of L) if (o[k]) { const f = o[k]; o[k] = (s, ...q) => CON.aire(s, () => f(s, ...q)); }
+  M_ = M; raiz.Motor = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
