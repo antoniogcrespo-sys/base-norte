@@ -64,7 +64,7 @@
     function viaMano(A, id) { const R = red(A), k = 'm' + id; if (R.vias.has(k)) return R.vias.get(k); const g = portal(A); let r = null; if (g) { const c = P.campo(A, id, 0)[P.ix(g.x, g.y)]; if (c >= 0) { const L = P.camino(A, id, 0, g.x, g.y); r = { L: [[g.cx - .5, g.cy - .5, 0]].concat(L), min: Math.max(.5, L.length / ANDA) }; } } R.vias.set(k, r); return r; }
 
     // ---------- Plantilla ----------
-    const turno = t => Math.max(0, P.turno(t)), mozos = (s, t = s.t) => { const e = E(s); return P.turno(t) < 0 ? 1 : Math.min(LIBRES + e.moz[turno(t)], LIBRES + e.car); };
+    const turno = t => Math.max(0, P.turno(t)), mozos = (s, t = s.t) => { const e = E(s); return P.turno(t) < 0 && !s.apt.noche ? 1 : Math.min(LIBRES + e.moz[turno(t)], LIBRES + e.car); };
     const sueldos = A => A.mal && A.mal.on ? (A.mal.moz[0] + A.mal.moz[1]) * SUELDO * (A.salario || 1) : 0;
 
     // ---------- Lo que hace cada maleta ----------
@@ -288,7 +288,7 @@
     function centro(d, id) { const m = d.ids.get(id); if (!m) return null; const z = P.medidas(m); return [m.x + z.w / 2, m.y + z.h / 2, m.n || 0, 0, z]; }
     function sitio(s, b, t) {
       const A = s.apt, d = P.calc(A), R = red(A), k = b.t1 > b.t0 ? (t - b.t0) / (b.t1 - b.t0) : 1, h = b.i, monton = c => { if (!c) return c; const z = c[4] || { w: 1, h: 1 }, nx = Math.max(2, Math.floor((z.w - .2) / .42)), ny = Math.max(2, Math.floor((z.h - .2) / .36)), i = h % (nx * ny); return [c[0] + (i % nx - (nx - 1) / 2) * (z.w - .3) / nx, c[1] + (Math.floor(i / nx) - (ny - 1) / 2) * (z.h - .3) / ny, c[2], 0]; }, pu = () => { const c = b.m ? centro(d, b.m) : portal(A) && [portal(A).x + .5, portal(A).y + .5, 0]; return monton(c); };
-      if (b.e === 'mos') { const f = P.frente(A, b.o, 0), c = centro(d, b.o); return c && [c[0] + (h % 4 - 1.5) * .32, c[1] + (f && f[1] < c[1] ? .75 : -.75) - Math.floor(h / 4) * .2, c[2], 0]; }
+      if (b.e === 'mos') { const f = P.frente(A, b.o, 0), c = centro(d, b.o); return c && [c[0] + (h % 4 - 1.5) * .32, c[1] + (f && f[1] < c[1] ? .75 : -.75) - Math.floor(h / 4) % 5 * .2, c[2], 0]; } // como mucho cinco filas: las demás van encima
       if (b.e === 'car') { const q = E(s).tar.find(z => z.i === b.tk); return q ? carro(s, q, t) : pu(); }
       if (b.e === 'cin') { const r = R.rutas.get(b.x); return r ? punto(enRed(r.L), k) : pu(); } if (b.e === 'ci2') { const m = d.ids.get(b.x), r = m && R.sale(m); return r && r.L.length ? punto(enRed(r.L), k) : pu(); } if (b.e === 'cil') { const r = R.entrega.get(b.x); return r ? punto(enRed(r.L), k) : pu(); }
       if (b.e === 'cla') return monton(centro(d, b.k)); if (b.e === 'alm') return monton(centro(d, b.a)); if (b.e === 'tro' || b.e === 'des') { const v = viaPuesto(A, b.m, b.u); return v && punto(b.e === 'des' ? v.L.slice().reverse() : v.L, cl(k, 0, 1)); } if (b.e === 'bod') { const p = d.puestos.find(q => q.id === b.u); return p && [p.cx, p.cy, 0, 0]; }

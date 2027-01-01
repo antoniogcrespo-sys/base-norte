@@ -12,7 +12,8 @@ test('los aeropuertos en venta están bien construidos', () => { for (const c of
   for (const m of A.objs) { const z = Object.assign({}, A, { objs: A.objs.filter(q => q !== m), rev: 1e6 + m.id }), r = P.comprobar(z, m.tipo, m.x, m.y, m.r, undefined, m.n || 0); ok.ok(r.ok, `${c} ${m.tipo} ${m.x},${m.y}: ${r.msg}`); }
   for (const q of V.LISTA[c].vuelos) { ok.ok(D.DESTINOS[q[1]], c + ' ' + q[1]); ok.ok(D.MODELOS[q[2]].pista <= D.BASE.pista); ok.ok(D.KM[q[1]] <= D.MODELOS[q[2]].alcance); }
 }); });
-test('las cuentas de la ficha son las de verdad', () => { for (const c of COD) sinOcultos(c, () => {
+// Una prueba por aeropuerto: así se pueden repartir entre varios procesos
+for (const c of COD) test('las cuentas de la ficha son las de verdad: ' + c, () => { sinOcultos(c, () => {
   const n = V.mudar(rico(), c).s; semanas(n, 7); const H = n.historial.slice(2), m = f => H.reduce((a, w) => a + f(w), 0) / H.length, K = V.LISTA[c].cuentas, neto = m(w => w.netoApt), pax = m(C.gentio);
   ok.ok(Math.abs(neto / K.neto - 1) < .3, `${c}: gana ${neto}`); ok.ok(Math.abs(pax / K.pax - 1) < .25, `${c}: ${pax} viajeros`); ok.equal(H.reduce((a, w) => a + w.desvios, 0), 0);
 }); });

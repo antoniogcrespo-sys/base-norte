@@ -1,12 +1,15 @@
 // Pantalla de Cambios y ventanas para pasar horarios y sustituir aviones.
 window.Mesa = (function () {
   const D = DATOS, M = Motor, C = M.cam, DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-  let U, S, memo = null, marcas = new Set(), cola = 0, tr = null;
+  let U, S, memo = null, marcas = new Set(), cola = 0, tr = null, recien = false;
+  // Todo aquí se paga con la caja de la aerolínea. Fuera de aire(), s.caja es la del aeropuerto y las cuentas no coinciden
+  const aire = f => M.con.aire(S(), f);
   const uno = (n, a, b) => `${U.num(n)} ${Math.round(n) === 1 ? a : b}`, mas = n => (Math.round(n) > 0 ? '+' : '') + U.eur(n), col = n => n >= 0 ? 'bien' : 'mal', nom = d => D.DESTINOS[d].nombre, mod = m => D.MODELOS[m].corto || D.MODELOS[m].nombre, av = id => M.avion(S(), id), cuando = p => `${DIAS[p.dia]} ${U.hora(p.dep)}`;
   const clave = () => { const s = S(); return JSON.stringify([Math.floor(s.t / M.DIA), s.fin, Math.floor(s.caja / 1e5), s.aviones.map(a => [a.id, a.modelo, a.cab, a.propio, a.rel, a.plan.map(p => [p.id, p.dest, p.dia, p.dep])]), Object.entries(s.rutas).map(([d, r]) => [d, r.precio]), s.apt.contratos.length, s.lab.hechos, s.cia.serv, s.cia.ali, s.cia.soc, s.apt.rev]); };
-  function datos() { const k = clave(); if (!memo || memo.k !== k) { const L = C.propuestas(S()), R = C.recomendadas(S(), L); marcas = new Set(R); memo = { k, L, R, j: {} }; } return memo; }
-  const listos = () => memo && memo.k === clave();
-  function junto(q, K) { const L = q.L.filter(x => K.has(x.k)), k = L.map(x => x.k).join(); return q.j[k] || (q.j[k] = C.conjunto(S(), L)); }
+  const datos = () => aire(calcula);
+  function calcula() { const k = clave(); if (!memo || memo.k !== k) { const L = C.propuestas(S()), R = C.recomendadas(S(), L); marcas = new Set(R); memo = { k, L, R, j: {} }; } return memo; }
+  const listos = () => memo && memo.k === aire(clave);
+  function junto(q, K) { const L = q.L.filter(x => K.has(x.k)), k = L.map(x => x.k).join(); return q.j[k] || (q.j[k] = aire(() => C.conjunto(S(), L))); }
 
   // ---------- Mesa ----------
   function texto(x, r) {
@@ -29,7 +32,7 @@ window.Mesa = (function () {
   }
   // Para la pantalla Semana: se calcula después de pintar, para no hacer esperar
   function resumen() {
-    if (S().fin || !S().aviones.some(a => a.plan.length)) return ''; const { btn } = U; if (!listos()) { clearTimeout(cola); cola = setTimeout(() => { if (!U.ocupado()) { datos(); U.pintar(); } }, 80); return `<li><div><strong>Mejoras en horarios, precios y aviones</strong><p>Calculando…</p></div></li>`; }
+    if (S().fin || !S().aviones.some(a => a.plan.length)) return ''; const { btn } = U; if (!listos() && !recien) { clearTimeout(cola); cola = setTimeout(() => { if (!U.ocupado()) { datos(); recien = true; try { U.pintar(); } finally { recien = false; } } }, 80); return `<li><div><strong>Mejoras en horarios, precios y aviones</strong><p>Calculando…</p></div></li>`; }
     const q = memo; if (!q.L.length) return ''; const R = new Set(q.R), r = R.size ? junto(q, R) : null, x = q.L.length - R.size;
     return `<li><div><strong>${r ? `${uno(R.size, 'cambio recomendado', 'cambios recomendados')} en horarios, rutas y precios` : 'Cambios que puedes valorar'}</strong><p>${r ? 'Sin coste, y los puedes deshacer.' : ''}${x ? ` Hay ${x} más para mirar.` : ''}</p></div>${r ? `<span class="bien">${mas(r.sem)} por semana</span>${btn('mesa-rec', '', 'Aplicarlos')}` : ''}${btn('ir', 'cambios', 'Ver y elegir')}</li>`;
   }
@@ -40,7 +43,8 @@ window.Mesa = (function () {
     const no = F.filter(f => f.hora == null), mv = F.filter(f => f.hora != null && f.hora !== f.dep), si = F.length - no.length; if (!F.length) return ''; const cual = f => `${nom(f.dest)} a las ${U.hora(f.dep)}<br><small>${f.dias.length === 7 ? 'Todos los días' : f.dias.map(d => DIAS[d]).join(', ')}</small>`, agrupa = L => { const G = new Map(); for (const f of L) { const k = [f.dest, f.dep, f.hora, f.por].join(), g = G.get(k); if (g) g.dias.push(f.dia); else G.set(k, Object.assign({}, f, { dias: [f.dia] })); } return [...G.values()]; };
     return `<p><strong>${U.esc(av(id).nombre)}</strong> recibe ${si === F.length ? uno(si, 'vuelo', 'vuelos') : `${si} de ${uno(F.length, 'vuelo', 'vuelos')}`}${mv.length ? `, ${uno(mv.length, 'con otra hora', 'con otra hora')}` : ''}.</p>${no.length || mv.length ? `<details ${no.length ? 'open' : ''}><summary>${no.length ? `${uno(no.length, 'vuelo no cabe', 'vuelos no caben')}` : 'Ver los cambios de hora'}</summary><ul class="cambios">${agrupa(no).map(f => `<li><span>${cual(f)}<br><small>${U.esc(f.por)}</small></span><span class="mal">No cabe</span></li>`).join('')}${agrupa(mv).map(f => `<li><span>${cual(f)}</span><span>a las ${U.hora(f.hora)}</span></li>`).join('')}</ul></details>` : ''}`;
   }
-  function ventana() {
+  const ventana = () => aire(ventana_), sustituye = id => aire(() => sustituye_(id));
+  function ventana_() {
     const s = S(), { btn, esc } = U, a = av(tr.de), O = s.aviones.filter(b => b !== a && !C.quieto(s, b)); if (tr.a == null && O.length) tr.a = O.slice().sort((x, y) => x.plan.length - y.plan.length)[0].id;
     if (!O.length || C.quieto(s, a)) return U.dialogo(`<h2>Pasar el horario</h2><p>${O.length ? 'Este avión tiene un cambio pendiente.' : 'Necesitas otro avión al que pasarle los vuelos.'}</p><div class="acc">${btn('luego', '', 'Cerrar')}</div>`);
     const lleno = av(tr.a).plan.length > 0; if (tr.limpia == null) { const q = C.previa(s, tr.de, tr.a, 'pasar'); tr.limpia = lleno && q.ok && q.filas.filter(f => f.hora != null).length < q.filas.length / 2; }
@@ -53,7 +57,7 @@ window.Mesa = (function () {
   }
 
   // ---------- Sustituir ----------
-  function sustituye(id) {
+  function sustituye_(id) {
     const s = S(), { btn, eur, esc } = U, a = av(id); if (!a) return; const L = C.opciones(s, id), si = L.filter(x => x.ok), no = L.filter(x => !x.ok), h = a.plan.length;
     U.dialogo(`<h2>Cambiar ${esc(a.nombre)} por otro modelo</h2><p class="gris">Ahora es un ${D.MODELOS[a.modelo].nombre}${a.propio != null ? ', de tu propiedad' : ''}, con ${uno(h, 'vuelo', 'vuelos')} por semana. Sigue volando hasta que llega el nuevo, en cinco días, y entonces le cede el puesto y el horario.</p>
     ${si.length ? si.map(x => `<article class="ficha sus"><h3>${D.MODELOS[x.m].nombre}</h3><p class="gris">${D.MODELOS[x.m].plazas} asientos, ${eur(D.MODELOS[x.m].alquiler)} por semana. Cuesta ${eur(x.coste)} una vez${x.venta ? ` y cobras unos ${eur(x.venta)} por el viejo` : ''}.</p>${x.justo ? '<p class="mal">Te quedaría poco dinero para las primeras semanas.</p>' : ''}<div class="opciones">${h ? `<button data-a="sus-ok" data-v="${id}-${x.m}-heredar" data-k="sus-${x.m}-h"><strong>Mantener el horario</strong><span class="${col(x.heredar.sem)}">${mas(x.heredar.sem)} por semana</span><small>Caben ${x.heredar.caben} de ${uno(h, 'vuelo', 'vuelos')}</small></button>` : ''}<button data-a="sus-ok" data-v="${id}-${x.m}-rehacer" data-k="sus-${x.m}-r"><strong>Hacerle un horario nuevo</strong><span class="${col(x.rehacer.sem)}">${mas(x.rehacer.sem)} por semana</span><small>${uno(x.rehacer.n, 'vuelo', 'vuelos')} con tus rutas</small></button></div></article>`).join('') : '<p>Ahora mismo no puedes cambiarlo por ningún otro modelo.</p>'}

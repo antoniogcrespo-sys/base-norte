@@ -1,3 +1,32 @@
+# Entrega 44.1 · La aerolínea propia ya no se bloquea
+
+- Al crear tu aerolínea y poner el primer vuelo, la pantalla Semana se quedaba en «Calculando…» y se repintaba sin parar, así que los botones no respondían. Ya termina el cálculo y se queda quieta.
+- En Cambios, «Aplicar» hace justo lo que has marcado. Antes, en partidas con dos cajas, aplicaba lo recomendado.
+- Al cambiar un avión por otro modelo se mira el dinero de la aerolínea, que es la que paga.
+
+# Entregas 42, 43 y 44 · Observar aeropuertos famosos y comodidad
+
+**Observar (42)**
+
+- Botón «Observar» arriba, dentro de Partidas y al empezar. Abre una página aparte: tu partida no se toca ni gasta tiempo.
+- Veinte aeropuertos: los ocho famosos y los doce que se venden, aunque no te alcance para comprarlos.
+- Un día entero con cuatro velocidades y una barra para saltar a cualquier hora. Puedes seguir a un viajero, leer el panel de vuelos y ver dónde está la cola más larga.
+- Visita guiada: entre cinco y ocho paradas por aeropuerto que explican por qué funciona así.
+
+**Más famosos y probar cosas (43)**
+
+- Madrid-Barajas, Londres Heathrow, Dubái, Singapur, Nueva York JFK, Tokio Haneda, Ámsterdam y Estambul. Son versiones reducidas, de 22 a 30 puestos, con la forma y la manera de trabajar de los de verdad. Las aerolíneas son inventadas.
+- Probar: cierra la mitad de los controles o de los mostradores, cierra una pista, añade un 50 % de vuelos, júntalos todos, quita asientos o tiendas, o para el tren. Se calcula el mismo día dos veces y ves qué cambia. Puedes sumar varios cambios. Nada se guarda.
+
+**Comodidad (44)**
+
+- Asientos, plantas, aseos, comida y servicios ya cuentan. Cada puerta, el vestíbulo y la recogida tienen una nota de 0 a 100 según lo que haya cerca, y esa nota cambia el ánimo de quien pasa.
+- Un viajero contento gasta hasta un 22 % más; uno enfadado, hasta un 20 % menos.
+- Pestaña nueva en Aeropuerto, Comodidad: la nota de cada sitio de peor a mejor, qué le falta y una propuesta con su precio y lo que ganarías. Se puede deshacer.
+- El plano enseña las notas, la ficha de cada viajero dice qué le parece el sitio y el informe del lunes lleva una línea sobre el ánimo.
+
+La comodidad vale para todas las partidas menos los desafíos. Está ajustada para que una terminal normal siga casi igual: alrededor de un punto más de satisfacción. Arreglado también: las maletas que esperaban en un mostrador muy lleno se dibujaban fuera del edificio.
+
 # Entrega 41 · Convertirte en hub
 
 - Pantalla nueva: Aeropuerto, Hub. Una alianza puede elegir tu aeropuerto como base. Te dice qué pide y qué te falta: ser aeropuerto internacional, 45 vuelos por semana, 5 puestos con puerta, un avión cada 9 minutos, 58 de satisfacción y pocos retrasos.

@@ -1,4 +1,4 @@
-# Base Norte · Entrega 41
+# Base Norte · Entrega 44
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
 
@@ -7,6 +7,8 @@ Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primer
 Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avión». En la primera vives de otras aerolíneas y de subvenciones, y tu aerolínea llega cuando consigues la licencia.
 
 - Abres con una ruta diaria al gran aeropuerto del país. Las demás empiezan con uno, dos o tres vuelos por semana.
+- **Observar:** mira cómo trabajan veinte aeropuertos, ocho de ellos famosos, sin tocar tu partida. Tiene visita guiada y un apartado para cambiar cosas y comparar.
+- **Comodidad:** en Aeropuerto, Comodidad, ves la nota de cada sitio de espera. Con más asientos, plantas y servicios, los viajeros salen más contentos y gastan más.
 - **Uso de la pista:** en Aeropuerto ves las horas libres y ocupadas, los minutos que hacen falta entre avión y avión y qué obras los acortan.
 - **Rutas:** en Aeropuerto, Rutas, ves cuánto llena cada una. Las llenas piden más días o una segunda hora; las vacías avisan antes de quitar días. Puedes ayudarlas con un descuento o con publicidad.
 - **Alianzas mundiales:** cuando tengas aerolínea propia puedes entrar en una de seis. Cada una tiene una compañía líder, socias por el mundo y una ventaja propia. En Alianzas ves cuánto te daría cada una antes de entrar.
@@ -151,6 +153,9 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `operaciones.js`: slots, subastas y estadísticas, sin pantalla.
 - `cias.js`: tipos de aerolínea y compañías con casa en otra ciudad.
 - `mundiales.js`: las seis alianzas mundiales, sus compañías y su ventaja.
+- `observar.html`, `observar.js`, `observarvista.js` y `observar.css`: página para observar aeropuertos y comparar cambios. No lee ni escribe partidas.
+- `famosos.js`: los planos, los vuelos y la visita de los ocho aeropuertos famosos.
+- `comodidad.js` y `confortvista.js`: la nota de cada sitio de espera, su efecto y su pantalla.
 - `hub.js` y `hubvista.js`: candidatura a hub, ofertas de las alianzas, oleadas, enlaces entre compañías y su pantalla.
 - `categorias.js`, `internacional.js` y `escalon.js`: escalones del aeropuerto, embarque separado, y su pantalla junto con los cambios de hora.
 - `rutas.js` y `misrutas.js`: ocupación, crecimiento y ayudas de cada ruta, y su pantalla.
@@ -186,6 +191,9 @@ Para ejecutar todas las comprobaciones desde la carpeta del juego usa `node --te
 - `node --test pruebas/codigo.test.js`
 - `node --test pruebas/categorias.test.js`
 - `node --test pruebas/hub.test.js`
+- `node --test pruebas/famosos.test.js`
+- `node --test pruebas/comodidad.test.js`
+- `node --test pruebas/mesa.test.js`
 - `node --test pruebas/partidas.test.js`
 - `node --test pruebas/colas.test.js`
 - `node --test pruebas/fronteras.test.js`

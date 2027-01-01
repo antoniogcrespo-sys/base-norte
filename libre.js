@@ -30,7 +30,7 @@
     const base = new Map();
     // Hay ciudades distintas con el mismo nombre: se distinguen por el código
     let veces = null; const nombreUnico = a => { if (!veces) { veces = new Map(); for (const x of todos()) veces.set(x.nombre, (veces.get(x.nombre) || 0) + 1); } const n = a.nombre.replace(/"/g, ''); return !a.mm && veces.get(a.nombre) > 1 ? `${n} (${a.cod})` : n; };
-    function parte(id) { const m = /^([A-Z]{3})-([pmg])(v?)$/.exec(typeof id === 'string' ? id : ''), a = m && lugar(m[1]), v = m && m[3] ? (D.VENTA || {})[m[1]] : null; return a && (v || !m[3]) ? { a, tam: m[2], v } : null; }
+    function parte(id) { const m = /^([A-Z]{3})-([pmg])([vf]?)$/.exec(typeof id === 'string' ? id : ''), a = m && lugar(m[1]), v = m && m[3] ? ((m[3] === 'f' ? D.FAMOSOS : D.VENTA) || {})[m[1]] : null; return a && (v || !m[3]) ? { a, tam: m[2], v } : null; }
 
     // Atractivo de un destino: su tamaño pesa y la distancia desanima; muy cerca se va por carretera
     const peso = (X, a, km, isla) => Math.pow(a.mm, .42) * Math.pow(1 + km / 2500, -.9) * (a.pais === X.pais ? 1.7 : 1) * (km < 350 && !isla ? .3 + .7 * (km - 150) / 200 : 1);

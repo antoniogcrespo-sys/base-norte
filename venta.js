@@ -239,7 +239,7 @@
       const d = P.calc(s.apt), f = ['quitanieves', 'deshielo'].filter(q => !d.L(q).length); H.aviso(s, `${n === 1 ? 'Esta semana nevará un día' : `Esta semana nevará ${n} días`}. ${f.length ? `${f.length === 2 ? 'No tienes quitanieves ni equipo de deshielo' : f[0] === 'quitanieves' ? 'No tienes quitanieves' : 'No tienes equipo de deshielo'}: habrá más retrasos. Se construye en Aviones y pista.` : 'Tus equipos de invierno están listos.'}`, f.length ? 'mal' : 'info');
     }
     const L = Array.isArray, f = Number.isFinite, valido = v => v == null || !!v && L(v.insp) && v.insp.every(c => LISTA[c]) && L(v.pasado) && v.pasado.every(q => q && typeof q.nombre === 'string' && f(q.hasta) && f(q.venta));
-    return { on, mercado, tuyo, ficha, inspeccionar, mudanza, mudar, muestra, reg, apunta, ocultos, gente0, semana, valido, obras, MINSEM, INSPECCION, COLCHON, SEMANAS, OBRA, LISTA };
+    return { plano, on, mercado, tuyo, ficha, inspeccionar, mudanza, mudar, muestra, reg, apunta, ocultos, gente0, semana, valido, obras, MINSEM, INSPECCION, COLCHON, SEMANAS, OBRA, LISTA };
   }
   LISTA.GMZ.cuentas = { pax: 3000, neto: 8500 }; LISTA.LCY.cuentas = { pax: 7800, neto: 44000 }; LISTA.INN.cuentas = { pax: 5200, neto: 23000 };
   for (const [c, pax, neto] of [['BIO', 15500, 77000], ['GVA', 19000, 103000], ['PMI', 16500, 97000], ['LGW', 40000, 244000], ['MUC', 32600, 167000], ['ATL', 37000, 173000], ['CDG', 36800, 166000], ['PKX', 25500, 115000], ['TXL', 38500, 168000]]) LISTA[c].cuentas = { pax, neto };

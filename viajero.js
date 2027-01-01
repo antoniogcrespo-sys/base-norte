@@ -13,7 +13,7 @@ window.Viajero=(()=>{
   };
   const boton=(U,a,t,si)=>U.btn(a,'',t,'',si==null?'':'aria-pressed="'+si+'"');
   function panel(U){
-    const ensayo=U.demo||U.s().ron&&!U.s().ron.vivo&&(U.s().ron.ensayo??Semana.anima());
+    const ensayo=U.rotulo==null&&U.demo||U.s()&&U.s().ron&&!U.s().ron.vivo&&(U.s().ron.ensayo??Semana.anima());
     return `<section class="viajeros25">
       <div class="p25cab"><b>Pasajeros</b>${boton(U,'globos25','Pensamientos',globos)}</div>
       <div class="p25acciones">${boton(U,'elegir25',sel?'Otro viajero':'Ver de cerca') + boton(U,'lento25','Cámara lenta',lento)}
@@ -97,7 +97,7 @@ window.Viajero=(()=>{
       el.dataset.id=id;
       el.innerHTML=`<div class="p25pase">
         <div class="p25perfil"><canvas width="132" height="132" aria-hidden="true"></canvas>
-          <div><small>${real?'EN DIRECTO':'ENSAYO'} · ${U.esc(sel.cod)}</small><strong>${doc.nombre}</strong>
+          <div><small>${real?'EN DIRECTO · ':U.rotulo??'ENSAYO · '}${U.esc(sel.cod)}</small><strong>${doc.nombre}</strong>
           <span>${doc.edad} años · ${doc.perfil}${sel.gr?' · '+z.miembros+' en grupo':''}</span></div></div>
         <div id="p25datos"></div>
         <div class="p25acciones">${boton(U,'camara25','Seguir',camara)+boton(U,'ruta25','Recorrido',ruta)}
@@ -115,6 +115,7 @@ window.Viajero=(()=>{
       <p>${estado}${z.ayuda?' · Con asistencia':''}</p>
       <div class="p25linea"><span>${bolsa}</span><b>${(z.gasto||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'})}</b></div>
       <div class="p25linea">Satisfacción <meter max="100" value="${z.h}"></meter> ${Math.round(Math.max(0,Math.min(100,z.h)))}/100</div>
+      ${z.cm!=null&&p?'<p class="gris">Espera en un sitio de '+z.cm+' puntos de comodidad'+(z.cm<34?': está deseando irse.':z.cm<60?'.':': está a gusto.')+'</p>':''}
       ${p?.e==='per'&&!U.demo?ayuda(U,s,p):p?' <p class="p25frase">'+icon+' '+frase+'</p>':''}${acompanantes?'<div class="p25grupo">Con '+acompanantes+'</div>':''}`;
     const e=$('p25datos');if(e.dataset.html!==datos){e.innerHTML=datos;e.dataset.html=datos}
     const pasos=ruta?(z.huella||[]).map(([k,t])=>'<div>'+U.hora(t%1440)+' · '+etiqueta(k)+'</div>').join('')||'En tránsito':'';
