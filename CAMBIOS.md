@@ -1,3 +1,27 @@
+# Entrega 34 · Formas especiales y vender varios a la vez
+
+- Tres aeropuertos más en Aeropuerto, En venta, con formas que no se parecen a las demás. Con ellos ya son doce.
+- París Charles de Gaulle es redondo, con un patio en medio y siete satélites. Tiene dos controles para catorce puestos y una cola enorme. Cubrir el patio deja sitio para más.
+- Berlín Tegel es un hexágono con el aparcamiento dentro. Se anda muy poco, pero el barrio no admite más de 26 vuelos al día y casi no hay dónde gastar.
+- Pekín Daxing es una estrella de cinco brazos, con veintidós puestos y solo quince vuelos. Mantenerlo es caro, y cada aerolínea que firmes es casi todo ganancia.
+- Vender varios, en Construir: toca en el plano lo que quieras vender o arrastra un recuadro. Ves la lista, lo que recuperas y qué dejaría de funcionar. No se vende nada hasta que lo confirmas, y se puede deshacer.
+- Vale para todo: puestos, calles de rodaje, filas y cosas de dentro. También puedes marcar de golpe todos los del mismo tipo, o empezar desde la ficha de un objeto con «Vender junto a otros».
+- El juego avisa si algo parte en dos la zona de embarque y desde un control no se llega a todas las puertas.
+
+Los aeropuertos en venta son solo para partidas empezadas con el aeropuerto. Vender varios funciona en todas. Las que ya tengas siguen valiendo.
+
+# Entrega 33 · Medianos y grandes en venta
+
+- Seis aeropuertos más en Aeropuerto, En venta, inspirados en reales. Ya funcionan y cada uno tiene su problema.
+- Medianos: Bilbao (viento), Ginebra (pista atascada y sin sitio para otra) y Palma (llena en verano, vacía en invierno).
+- Grandes: Múnich (dos terminales unidas por un autobús), Atlanta (tres satélites y un tren a medias) y Londres Gatwick (una pista al límite y otra de reserva cerrada).
+- En Bilbao hay días de rachas, sobre todo en invierno, y muchos vuelos salen tarde. El radar de viento, nuevo en Aviones y pista, lo evita casi del todo. La Semana avisa si viene viento y no lo tienes.
+- En Gatwick, la segunda pista no hay que investigarla y cuesta 1.400.000 € en vez de 3.200.000 €.
+- La lista se ordena en pequeños, medianos y grandes, y el plano en pequeño enseña también satélites y conexiones.
+- Paisajes nuevos: montes verdes en Bilbao, lago en Ginebra, molinos en Palma y pinares en Atlanta.
+
+Solo en partidas empezadas con el aeropuerto. Las que ya tengas siguen valiendo.
+
 # Entrega 32 · Comprar otro aeropuerto
 
 - Pantalla nueva, Aeropuerto, En venta. Solo se lleva un aeropuerto a la vez: para comprar otro, vendes el tuyo y te mudas. Hacen falta doce semanas de cuentas.

@@ -1,4 +1,4 @@
-# Base Norte · Entrega 32
+# Base Norte · Entrega 34
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
 
@@ -26,7 +26,7 @@ Cada desafío empieza con una situación complicada y un plazo en semanas. Al ce
 
 ## Construir, ayuda al pasajero y camiones
 
-- **Aeropuerto → Construir** tiene ocho secciones y cada objeto está en una sola. Aparte quedan **Mover y copiar** y **Modernizar**. «Buscar un objeto» dice en qué sección está.
+- **Aeropuerto → Construir** tiene ocho secciones y cada objeto está en una sola. Aparte quedan **Mover, copiar y vender** y **Modernizar**. «Buscar un objeto» dice en qué sección está.
 - **Ayuda y accesibilidad:** cartel adaptado, punto de asistencia, aseo adaptado y sala tranquila. Antes de pagar ves cuánto subiría la satisfacción y cuánto dinero supone. También avisa de las puertas a las que no se llega en silla de ruedas.
 - **Alguien con una interrogación** no encuentra el camino. Pulsa sobre esa persona, o mira en **Operación**: verás qué le falta y un botón para arreglarlo.
 - **Camiones de servicio:** en **Pista y terreno** se traza de una vez la carretera que falta, con túnel si no hay otro paso. El precio se ve antes y se puede deshacer. Para hacer un túnel a mano, arrastra de un lado al otro en el sótano: cada punta al aire libre es una rampa.
@@ -87,9 +87,10 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - **En Aeropuerto:** elige qué construir y pulsa o arrastra en el plano. R gira, Escape suelta y la rueda acerca. Sin herramienta, arrastra para moverte y pulsa un objeto para moverlo o venderlo.
 - **Colas:** en Aeropuerto, Colas, pon filas con cinta con «Ordenar todas» o dibújalas tú. Varios mostradores comparten entonces una sola cola. Los viajeros entran por la abertura y no cruzan la cinta: deja libre el paso a las puertas. Puedes dar prioridad a quien tiene el vuelo más cerca, cobrar un paso rápido en seguridad y usar personal polivalente. Verás cuánto te cuesta la espera y qué hacer.
 - **Plantas:** los botones 2, 1, 0 y −1 del plano, o las teclas Re Pág y Av Pág. Las plantas altas necesitan edificio debajo; el sótano empieza bajo la terminal. Une las plantas con escaleras o con un ascensor.
-- **Otro aeropuerto:** en Aeropuerto, En venta. Vendes el tuyo y te mudas. Solo en partidas que empiezan con el aeropuerto.
+- **Otro aeropuerto:** en Aeropuerto, En venta. Vendes el tuyo y te mudas. Hay doce: tres pequeños, tres medianos, tres grandes y tres con formas especiales (redondo, hexágono y estrella), cada uno con su problema. Solo en partidas que empiezan con el aeropuerto.
 - **Terreno:** tres parcelas a la venta (oeste, sur y este). La este pide investigarla antes. La sur aleja la carretera.
-- **Más rápido al construir:** la tecla C repite el objeto elegido; Copiar zona repite un conjunto y permite guardarlo en Mover y copiar; Vender zona vende varios objetos de una vez. Todo se puede deshacer; una ampliación, mientras siga en obras.
+- **Más rápido al construir:** la tecla C repite el objeto elegido; Copiar zona repite un conjunto y permite guardarlo en Mover, copiar y vender. Todo se puede deshacer; una ampliación, mientras siga en obras.
+- **Vender varios:** en Construir, «Vender varios». Toca lo que quieras vender o arrastra un recuadro, mira cuánto recuperas y confirma. Otro toque quita la marca.
 - **Antes de construir** un hotel, oficina, mirador, pantalla o terminal de carga, verás cuánto dejaría con tu movimiento de hoy.
 - **En Slots:** uso de la pista cada media hora, subastas de horas libres, prioridad y cambios de horario contra los atascos.
 - **En Estadísticas:** evolución semanal, un día normal hora a hora, clasificaciones y consejos. Necesita una semana completa.
@@ -223,7 +224,7 @@ Las demandas, los consumos, los costes y la mayoría de alcances y pistas necesa
 ## Terreno, locales, retos y sucesos (entrega 24)
 
 - **Pista y terreno:** nueve parcelas. Al comprar unas aparecen otras.
-- **Mover:** en Construir → Mover y copiar, «Mover zona» (gratis dentro del edificio, un 10 % del coste fuera) y «Mover edificio», entero y con lo que tiene dentro. Todo se puede deshacer.
+- **Mover:** en Construir → Mover, copiar y vender, «Mover zona» (gratis dentro del edificio, un 10 % del coste fuera) y «Mover edificio», entero y con lo que tiene dentro. Todo se puede deshacer.
 - **Filas:** en Colas, pulsa una fila en el plano para quitarla, o usa «Quitar filas en el plano». El juego avisa de las que sobran. Recuperas la mitad.
 - **A tu medida:** arrastra al colocar un local, un mostrador o unos aseos para darle tamaño. En su ficha puedes agrandarlo después. Los puestos de avión cambian de tamaño sin moverlos.
 - **Locales:** tipo de negocio, precios, horario, color, y llevarlo tú o alquilarlo a una marca. Cada opción enseña cuánto ganarías o perderías, y «Hacerlo» aplica la mejor.

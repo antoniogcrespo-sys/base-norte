@@ -2,11 +2,13 @@
 const test = require('node:test'), ok = require('node:assert/strict');
 const M = require('../motor.js'), P = require('../aeropuerto.js'), D = require('../datos.js'), V = M.ven, C = M.con, COD = Object.keys(V.LISTA);
 const semanas = (s, n) => { for (const f = s.t + n * M.SEM - s.t % M.SEM; s.t < f && !s.fin;) { M.avanzar(s, f - s.t); const c = s.mundo.crisis && M.mundo.crisis(s); if (c) M.mundo.decidir(s, c.opciones.reduce((a, b) => b.coste < a.coste ? b : a).id); } };
-const rico = (base = 'SDR', caja = 6e6, t = 0) => { const s = M.nuevaTierra('Prueba', 3, base); C.elegir(s, s.eco.cand.map(q => q.aer)); s.t = t * M.SEM + 345; s.caja = caja; s.historial = Array.from({ length: 12 }, () => ({ netoApt: 1e5, pax: 0, result: 1e5, est: { ajP: 12000 } })); return s; };
+const rico = (base = 'SDR', caja = 2e7, t = 0) => { const s = M.nuevaTierra('Prueba', 3, base); C.elegir(s, s.eco.cand.map(q => q.aer)); s.t = t * M.SEM + 345; s.caja = caja; s.historial = Array.from({ length: 12 }, () => ({ netoApt: 1e5, pax: 0, result: 1e5, est: { ajP: 12000 } })); return s; };
 const sinOcultos = (c, f) => { const L = V.LISTA[c].ocultos; V.LISTA[c].ocultos = []; try { return f(); } finally { V.LISTA[c].ocultos = L; } };
 
-test('los tres aeropuertos están bien construidos', () => { for (const c of COD) sinOcultos(c, () => {
-  const n = V.mudar(rico(), c).s, A = n.apt; ok.deepEqual(P.problemas(n).map(q => q.texto), [], c); ok.ok(P.valido(A)); ok.equal(A.contratos.length, V.LISTA[c].vuelos.length);
+// Defectos que esos aeropuertos traen a propósito y que el juego ya señala
+const CONOCIDOS = { LGW: /cochera/, ATL: /cochera|no está conectado/ };
+test('los aeropuertos en venta están bien construidos', () => { for (const c of COD) sinOcultos(c, () => {
+  const n = V.mudar(rico(), c).s, A = n.apt; ok.deepEqual(P.problemas(n).map(q => q.texto).filter(q => !(CONOCIDOS[c] && CONOCIDOS[c].test(q))), [], c); ok.ok(P.valido(A)); ok.equal(A.contratos.length, V.LISTA[c].vuelos.length);
   for (const m of A.objs) { const z = Object.assign({}, A, { objs: A.objs.filter(q => q !== m), rev: 1e6 + m.id }), r = P.comprobar(z, m.tipo, m.x, m.y, m.r, undefined, m.n || 0); ok.ok(r.ok, `${c} ${m.tipo} ${m.x},${m.y}: ${r.msg}`); }
   for (const q of V.LISTA[c].vuelos) { ok.ok(D.DESTINOS[q[1]], c + ' ' + q[1]); ok.ok(D.MODELOS[q[2]].pista <= D.BASE.pista); ok.ok(D.KM[q[1]] <= D.MODELOS[q[2]].alcance); }
 }); });
@@ -42,5 +44,5 @@ test('solo nieva donde nieva, y solo en invierno', () => {
   D.situar('SDR'); for (let d = 0; d < 400; d++) ok.equal(P.nieva(d * 1440), 0); ok.match(P.comprobar(P.nuevo(), 'deshielo', 10, 20, 0).msg, /nieva/); D.situar('INN-pv'); let n = 0; for (let d = 0; d < 365; d++) if (P.nieva(d * 1440)) { n++; const m = M.fecha(d * 1440).getUTCMonth(); ok.ok(m < 3 || m > 9); } ok.ok(n > 30 && n < 90, String(n));
 });
 test('quitanieves y deshielo arreglan los retrasos de la nieve', () => { const va = con => sinOcultos('INN', () => {
-  const n = V.mudar(rico('SDR', 6e6, 41), 'INN').s; if (con) { for (const [k, x] of [['quitanieves', 12], ['deshielo', 4]]) { ok.ok(P.colocar(n.apt, 0, k, x, 18, 0, 0).ok); n.apt.objs.at(-1).listo = 0; } n.apt.rev++; } semanas(n, 6); return n.historial.reduce((a, w) => a + w.visTarde, 0); }); const sin = va(0), con = va(1); ok.ok(sin >= 10 && con < sin / 3, sin + ' ' + con); });
+  const n = V.mudar(rico('SDR', 2e7, 41), 'INN').s; if (con) { for (const [k, x] of [['quitanieves', 12], ['deshielo', 4]]) { ok.ok(P.colocar(n.apt, 0, k, x, 18, 0, 0).ok); n.apt.objs.at(-1).listo = 0; } n.apt.rev++; } semanas(n, 6); return n.historial.reduce((a, w) => a + w.visTarde, 0); }); const sin = va(0), con = va(1); ok.ok(sin >= 10 && con < sin / 3, sin + ' ' + con); });
 test('el aeropuerto comprado también puede crecer de tamaño', () => { const s = V.mudar(rico(), 'INN').s, t = M.tamano(s); ok.equal(t.sig.id, 'INN-mv'); D.situar(t.sig.id); ok.equal(D.BASE.nombre, 'Innsbruck'); ok.ok(D.BASE.nieve && D.BASE.total > D.base('INN-pv').total); ok.equal(D.base('BOG-pv'), null); });

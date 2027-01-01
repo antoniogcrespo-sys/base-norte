@@ -27,7 +27,7 @@ Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), desc
 - Probar seis desafíos cortos, con plazo y hasta tres estrellas cada uno.
 - Ordenar las filas de embarque y poner control de pasaportes para los vuelos que cruzan una frontera.
 - Empezar solo con el aeropuerto: firmar con aerolíneas, cobrar subvenciones y alquilar mostradores, puertas u oficinas hasta poder crear tu propia compañía.
-- Vender tu aeropuerto y mudarte a otro con sus propios problemas: La Gomera, London City o Innsbruck.
+- Vender tu aeropuerto y mudarte a otro de los doce en venta, inspirados en aeropuertos reales y cada uno con sus problemas: desde La Gomera hasta uno redondo, uno hexagonal y uno en estrella.
 
 ## Colaborar
 

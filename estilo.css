@@ -136,4 +136,4 @@ main.escena{display:grid;grid-template:minmax(0,1fr) auto/1fr 1.4fr}.escena #vma
 .parte1{border:1px solid var(--linea);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--papel)}.parte1 summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.parte1 summary span{color:var(--gris)}.parte1 summary::before{content:'▸';color:var(--gris)}.parte1[open] summary::before{content:'▾'}.parte1 summary strong{flex:1}.parte1 p{margin:8px 0}
 #paero .parte1 .bandeja li{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:8px 0}#paero .parte1 .bandeja li>div{flex:1;min-width:0}.parte1 .bandeja li p{margin:2px 0}.parte1 .bandeja li>span{white-space:nowrap}
 .ventas{align-items:start;margin-top:18px}.venta .mini{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--linea);margin:8px 0 10px}.venta h4{margin:14px 0 4px;font-size:15px}.puntos{margin:4px 0 0;padding-left:18px}.puntos li{margin:4px 0}
-.venta .datos dd{white-space:nowrap}.venta .datos dd s{display:block;font-weight:400}
+.venta .datos dd{white-space:normal}.venta .datos dd s{display:block;font-weight:400}
