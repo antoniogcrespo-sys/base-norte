@@ -2,7 +2,7 @@
 const test = require('node:test'), ok = require('node:assert/strict');
 const M = require('../motor.js'), P = require('../aeropuerto.js'), D = require('../datos.js'), V = M.ven, C = M.con, COD = Object.keys(V.LISTA);
 const semanas = (s, n) => { for (const f = s.t + n * M.SEM - s.t % M.SEM; s.t < f && !s.fin;) { M.avanzar(s, f - s.t); const c = s.mundo.crisis && M.mundo.crisis(s); if (c) M.mundo.decidir(s, c.opciones.reduce((a, b) => b.coste < a.coste ? b : a).id); } };
-const rico = (base = 'SDR', caja = 2e7, t = 0) => { const s = M.nuevaTierra('Prueba', 3, base); C.elegir(s, s.eco.cand.map(q => q.aer)); s.t = t * M.SEM + 345; s.caja = caja; s.historial = Array.from({ length: 12 }, () => ({ netoApt: 1e5, pax: 0, result: 1e5, est: { ajP: 12000 } })); return s; };
+const rico = (base = 'SDR', caja = 2e7, t = 0) => { const s = M.nuevaTierra('Prueba', 3, base, 1); C.elegir(s, s.eco.cand.map(q => q.aer)); s.t = t * M.SEM + 345; s.caja = caja; s.historial = Array.from({ length: 12 }, () => ({ netoApt: 1e5, pax: 0, result: 1e5, est: { ajP: 12000 } })); return s; };
 const sinOcultos = (c, f) => { const L = V.LISTA[c].ocultos; V.LISTA[c].ocultos = []; try { return f(); } finally { V.LISTA[c].ocultos = L; } };
 
 const anda = (c, sem, f, t = 0) => sinOcultos(c, () => { const n = V.mudar(rico('SDR', 4e7, t), c).s; f(n); for (const m of n.apt.objs) m.listo = 0; n.apt.rev++; semanas(n, sem); return n; }), suma = (n, k) => n.historial.reduce((a, w) => a + w[k], 0);

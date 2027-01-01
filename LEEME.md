@@ -1,4 +1,4 @@
-# Base Norte · Entrega 34
+# Base Norte · Entrega 40
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
 
@@ -6,6 +6,16 @@ Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primer
 
 Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avión». En la primera vives de otras aerolíneas y de subvenciones, y tu aerolínea llega cuando consigues la licencia.
 
+- Abres con una ruta diaria al gran aeropuerto del país. Las demás empiezan con uno, dos o tres vuelos por semana.
+- **Uso de la pista:** en Aeropuerto ves las horas libres y ocupadas, los minutos que hacen falta entre avión y avión y qué obras los acortan.
+- **Rutas:** en Aeropuerto, Rutas, ves cuánto llena cada una. Las llenas piden más días o una segunda hora; las vacías avisan antes de quitar días. Puedes ayudarlas con un descuento o con publicidad.
+- **Alianzas mundiales:** cuando tengas aerolínea propia puedes entrar en una de seis. Cada una tiene una compañía líder, socias por el mundo y una ventaja propia. En Alianzas ves cuánto te daría cada una antes de entrar.
+- **Tu red:** en Alianzas eliges en qué rutas de tus socias pones tu código y cuáles de las tuyas venden ellas. El mapa enseña lo que gana cada enlace.
+- **Tipos de aerolínea:** regional, bajo coste, tradicional, bandera extranjera y largo radio. En Rutas ves qué falta para atraer a cada una. Si dos quieren la misma ruta, eliges: que compitan o dar la exclusiva a la que ya estaba.
+- **Categoría:** en Aeropuerto, Categoría, ves en qué escalón estás, qué falta para el siguiente y qué ganas al subir.
+- **Embarque internacional:** en la misma pantalla puedes separar unas puertas con un cristal y pasaportes. Ahí se gasta más, si hay tiendas dentro. Los vuelos dentro del espacio Schengen cuentan como nacionales.
+- **Cambios de hora:** con la pista cargada, pide a una aerolínea otra hora en Slots o en su ruta. Cerca es gratis; lejos, paga algo menos.
+- **Slots:** solo se reparten cuando la pista está casi llena muchas horas. Hasta entonces, cada aerolínea vuela a la hora que quiere.
 - En Semana están las propuestas, lo que les falta a otras para venir y las subvenciones. Lo mismo, con la confianza de cada aerolínea, en Aeropuerto, Aerolíneas.
 - Una satisfacción alta trae más propuestas y mejor pagadas. Un vuelo que sale tarde paga la mitad.
 - En Flota ves cuánto falta para la licencia y, cuando la tienes, creas la aerolínea. Desde ahí pasas dinero de una caja a otra.
@@ -92,7 +102,7 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - **Más rápido al construir:** la tecla C repite el objeto elegido; Copiar zona repite un conjunto y permite guardarlo en Mover, copiar y vender. Todo se puede deshacer; una ampliación, mientras siga en obras.
 - **Vender varios:** en Construir, «Vender varios». Toca lo que quieras vender o arrastra un recuadro, mira cuánto recuperas y confirma. Otro toque quita la marca.
 - **Antes de construir** un hotel, oficina, mirador, pantalla o terminal de carga, verás cuánto dejaría con tu movimiento de hoy.
-- **En Slots:** uso de la pista cada media hora, subastas de horas libres, prioridad y cambios de horario contra los atascos.
+- **En Slots o Uso de la pista:** uso de la pista cada media hora, subastas de horas libres, prioridad y cambios de horario contra los atascos.
 - **En Estadísticas:** evolución semanal, un día normal hora a hora, clasificaciones y consejos. Necesita una semana completa.
 - **En Investigación:** 36 proyectos: 25 para el aeropuerto y 11 para la compañía. Uno cada vez, con cola para los siguientes; se paga día a día y se puede parar sin perder lo avanzado. Es opcional.
 - **En Compañía, «Cómo ganar más»:** compara en euros por semana volar más, ajustar precios, alquilar puestos, abrir rutas, cambiar de avión e investigar.
@@ -138,6 +148,10 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `aerolinea.js`: conexiones, gran alianza, cabinas, servicio y tripulaciones, sin pantalla.
 - `abordo.js`: pantallas de Conexiones y A bordo.
 - `operaciones.js`: slots, subastas y estadísticas, sin pantalla.
+- `cias.js`: tipos de aerolínea y compañías con casa en otra ciudad.
+- `mundiales.js`: las seis alianzas mundiales, sus compañías y su ventaja.
+- `categorias.js`, `internacional.js` y `escalon.js`: escalones del aeropuerto, embarque separado, y su pantalla junto con los cambios de hora.
+- `rutas.js` y `misrutas.js`: ocupación, crecimiento y ayudas de cada ruta, y su pantalla.
 - `control.js`: pantallas de Slots y Estadísticas.
 - `investigacion.js`: proyectos y sus efectos, sin pantalla.
 - `asesor.js`: ensaya y compara las formas de ganar más, sin pantalla.
@@ -166,6 +180,9 @@ Para ejecutar todas las comprobaciones desde la carpeta del juego usa `node --te
 - `node --test pruebas/investigacion.test.js`
 - `node --test pruebas/terreno.test.js`
 - `node --test pruebas/alianzas.test.js`
+- `node --test pruebas/mundiales.test.js`
+- `node --test pruebas/codigo.test.js`
+- `node --test pruebas/categorias.test.js`
 - `node --test pruebas/partidas.test.js`
 - `node --test pruebas/colas.test.js`
 - `node --test pruebas/fronteras.test.js`

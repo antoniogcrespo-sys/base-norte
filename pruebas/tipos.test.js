@@ -1,0 +1,28 @@
+// Tipos de aerolínea, compañías con casa en otra ciudad y dos compañías en la misma ruta
+const { test } = require('node:test'), ok = require('node:assert/strict');
+const M = require('../motor.js'), P = require('../aeropuerto.js'), D = require('../datos.js'), CI = require('../cias.js'), C = M.con, R = M.rut, SEM = M.SEM;
+const nueva = (base = 'SDR', sem = 3) => { const s = M.nuevaTierra('X', sem, base); C.elegir(s, [s.eco.cand[0].aer]); return s; };
+const pon = (s, mas) => { const c = Object.assign({ id: ++s.nid + 9000, aer: 'Celtia Air', ciudad: 'Oporto', modelo: 'E190', hora: 900, dias: [0, 1, 2, 3, 4], tarifa: 600, porPax: 3, semanas: 90, desde: 0, vuelos: 0, tarde: 0, gana: 0, mat: 1, nac: -20, cam: -20, oc: .9, H: [], g: 3 }, mas); s.apt.contratos.push(c); C.alta(s, c.aer); return c; };
+const entra = (s, mas) => { const q = Object.assign({ id: ++s.nid + 9000, aer: 'Volantia', ciudad: 'Oporto', modelo: 'A320', hora: 1080, dias: [1, 4], tarifa: 800, porPax: 3, semanas: 24, cad: s.t + 4 * SEM, reg: [], fia: .8 }, mas); s.apt.ofertas.push(q); return q; };
+const pasa = (s, n) => { for (let i = 0; i < n; i++) { s.t += SEM; R.semana(s); } };
+
+test('Una compañía de bandera es de largo radio si su casa queda al otro lado del océano', () => { nueva('SDR'); ok.equal(C.tipo('Hudson'), 'largo'); ok.equal(C.tipo('Sequana'), 'bandera'); ok.equal(C.tipo('Volantia'), 'barato'); ok.equal(C.tipo('Brisa Atlántica'), 'regional'); nueva('ATL-m'); ok.equal(C.tipo('Hudson'), 'bandera'); ok.equal(C.tipo('Sequana'), 'largo'); });
+test('Los nombres no se repiten con las de siempre y su casa existe', () => { for (const a in CI.CIAS) { ok.ok(!CI.SUYO[a]); ok.ok(D.LIBRE.lugar(CI.CIAS[a].hub), a); ok.ok(CI.TIPOS[CI.CIAS[a].tipo]); } });
+test('Las que tienen casa solo vuelan a ella, y un aeropuerto pequeño no recibe largo radio', () => {
+  for (const [b, k] of [['SDR', 4], ['MAD-g', 7], ['BOG-m', 2]]) { const s = nueva(b, k); let n = 0; for (let w = 0; w < 300; w++) { s.t += SEM; s.sat = 75; s.apt.ofertas = []; s.eco.falta = []; if (w === 150) for (let i = 0; i < 8; i++) pon(s, { ciudad: 'Lugar ' + i, hora: 430 + i * 20, dias: undefined, oc: .6 }); const antes = P.semanales(s.apt); C.propuestas(s); for (const q of s.apt.ofertas.concat(s.eco.falta)) { const z = CI.CIAS[q.aer]; if (!z) continue; n++; ok.equal(q.ciudad, D.DESTINOS[z.hub].nombre); if (C.tipo(q.aer) === 'largo') ok.ok(antes >= 45); ok.ok(antes >= 10); } } ok.ok(n > 3, b + ' ' + n); }
+});
+test('Cada tipo dice qué le falta', () => { const s = nueva(), L = C.quienes(s), q = t => L.find(x => x.t === t); ok.equal(q('regional').F.length, 0); ok.ok(q('bandera').F.some(f => /vuelos por semana/.test(f.txt))); ok.ok(q('largo').F.some(f => f.obra)); });
+test('Antes de firmar se ve cómo se reparten los viajeros, y luego pasa eso', () => {
+  const s = nueva(), c = pon(s), q = entra(s), x = R.duelo(s, q); ok.ok(x && x.C.length === 1); ok.ok(x.C[0].b < x.C[0].a); ok.equal(R.duelo(s, entra(s, { ciudad: 'Lyon' })), null); const f = C.fe(s, 'Celtia Air'); ok.ok(M.firmar(s, q.id).ok); ok.ok(C.fe(s, 'Celtia Air') < f); q.mat = 1; ok.ok(Math.abs(R.prevista(s, c) - x.C[0].b) < .02);
+});
+test('A las dos semanas responde quien ya estaba, y los precios bajos atraen gente', () => { let g = 0; for (let k = 1; k < 9; k++) { const s = nueva('SDR', k), c = pon(s, { aer: 'Volantia', modelo: 'A320' }), q = entra(s, { aer: 'Lusair', modelo: 'E190' }); ok.ok(M.firmar(s, q.id).ok); pasa(s, 3); if (c.lucha) g++; const a = R.prevista(s, c); c.lucha = 0; ok.ok(R.prevista(s, c) < a); } ok.equal(g, 8); });
+test('La exclusiva cobra más, echa a la otra, se deshace y caduca', () => {
+  const s = nueva(), c = pon(s), q = entra(s), a = M.ops.ingreso(c); ok.ok(R.puedeExcl(s, c)); const r = R.exclusiva(s, c.id); ok.ok(r.ok, r.msg); ok.ok(Math.abs(M.ops.ingreso(c) / a - 1.12) < .01); ok.ok(!s.apt.ofertas.includes(q)); ok.ok(P.valido(JSON.parse(JSON.stringify(s.apt)))); ok.ok(R.deshacer(s, c.id).ok); ok.ok(!c.excl && s.apt.ofertas.includes(q));
+  R.exclusiva(s, c.id); pasa(s, R.EXCLUSIVA + 1); ok.ok(!c.excl); ok.equal(R.exclusiva(s, c.id).ok, false, 'sin nadie que quiera entrar no hay exclusiva');
+});
+test('Una de bajo coste vacía aguanta menos que una de bandera', () => { const s = nueva(), a = pon(s, { aer: 'Volantia', ciudad: 'Lyon', g: .1, oc: .2 }), b = pon(s, { aer: 'Sequana', ciudad: 'París', g: .1, oc: .2 }); pasa(s, 1); ok.ok(a.ojo && b.ojo); ok.ok(R.queda(s, a) < R.queda(s, b)); pasa(s, 4); ok.equal(P.nd(a), 4); ok.equal(P.nd(b), 5); });
+test('Medio año de partida no rompe nada y traen de todos los tipos', () => {
+  const s = nueva('MAD-g', 4), T = new Set(); s.caja = 9e6; for (let w = 0; w < 30; w++) { for (const q of s.apt.ofertas.slice()) if (M.firmar(s, q.id).ok) T.add(C.tipo(q.aer)); const f = (Math.floor(s.t / SEM) + 1) * SEM; while (s.t < f && !s.fin) { M.avanzar(s, f - s.t); const c = s.mundo.crisis && M.mundo.crisis(s); if (c) M.mundo.decidir(s, c.opciones.at(-1).id); } }
+  ok.ok(T.size >= 2); ok.ok(P.valido(JSON.parse(JSON.stringify(s.apt)))); const k = pon(s, { aer: 'Hudson', ciudad: D.DESTINOS.JFK.nombre, modelo: 'A321', tarifa: 1500, dias: [2, 5] }); ok.ok(M.ops.ingreso(k) > 0); ok.ok(P.valido(JSON.parse(JSON.stringify(s.apt))), 'largo radio se guarda');
+});
+test('En las partidas de siempre solo proponen las seis de siempre', () => { const s = M.nuevaTierra('X', 3, 'SDR', 1); C.elegir(s, s.eco.cand.map(q => q.aer)); for (let w = 0; w < 60; w++) { s.t += SEM; s.apt.ofertas = []; s.eco.falta = []; C.propuestas(s); ok.ok(s.apt.ofertas.concat(s.eco.falta).every(q => q.rival || CI.SUYO[q.aer])); } });

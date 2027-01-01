@@ -12,7 +12,7 @@
   const NIVEL = [{ nombre: 'Barato', k: .75, fe: .6, pide: 0 }, { nombre: 'Normal', k: 1, fe: .15, pide: 45 }, { nombre: 'Caro', k: 1.35, fe: -.7, pide: 70 }], MALETAS = .58, FALLO = .12, CASTIGO = 8;
   function crear(D, P, H) {
     const bien = x => Object.assign({ ok: true }, x), mal = msg => ({ ok: false, msg });
-    const lista = s => s.eco && s.eco.alq || [], rutas = (s, a) => s.apt.contratos.filter(c => c.aer === a && !c.rival && !c.sub), car = a => H.con().CARACTER[a], fe = (s, a) => H.con().fe(s, a);
+    const lista = s => s.eco && s.eco.alq || [], rutas = (s, a) => s.apt.contratos.filter(c => c.aer === a && !c.rival && !c.sub), car = a => H.con().CARACTER[a], fe = (s, a) => H.con().fe(s, a), diarios = (s, a) => rutas(s, a).reduce((n, c) => n + P.nd(c), 0) / 7;
     const objetos = (s, k) => { const d = P.calc(s.apt), T = PARTES[k].obj; return k === 'pasarela' ? d.puestos.filter(p => p.modo === 'pasarela').map(p => d.ids.get(p.id)) : d.L(T); };
     // Deja anotado en el plano qué está reservado y olvida lo que ya no existe
     function limpia(s) {
@@ -21,12 +21,12 @@
     }
     // Cuántas unidades querría en total
     function quiere(s, a, k) {
-      const n = rutas(s, a).length, C = car(a); if (!n || !C) return 0; const barata = C.paga < .95;
+      const n = diarios(s, a), C = car(a); if (!n || !C) return 0; const barata = C.paga < .95;
       return k === 'mostrador' ? Math.min(3, Math.ceil(n / 2)) : k === 'oficina' ? (n > 1 ? 1 : 0) : k === 'pasarela' ? (barata || !rutas(s, a).some(c => c.modelo !== 'ATR') ? 0 : n > 3 ? 2 : 1) : k === 'sala' ? (C.paga > 1 && n > 1 ? 1 : 0) : 1;
     }
     const tiene = (s, a, k) => lista(s).filter(q => q.aer === a && q.k === k).length, ult = s => s.historial[s.historial.length - 1];
-    const maletas = (s, a) => { const u = ult(s), y = u && u.est && u.est.cia && u.est.cia[a]; return Math.round((y ? y.p : rutas(s, a).reduce((n, c) => n + 14 * D.MODELOS[c.modelo].plazas * .82, 0)) * MALETAS); };
-    function precio(s, a, k, niv) { const T = PARTES[k], n = rutas(s, a).length, g = NIVEL[niv].k * (car(a) ? car(a).paga : 1); return Math.round((T.base ? T.base * Math.min(1.9, .85 + .15 * n) : T.porVuelo ? T.porVuelo * 7 * n : T.porMaleta * maletas(s, a)) * g / 10) * 10; }
+    const maletas = (s, a) => { const u = ult(s), y = u && u.est && u.est.cia && u.est.cia[a]; return Math.round((y ? y.p : rutas(s, a).reduce((n, c) => n + 2 * P.nd(c) * D.MODELOS[c.modelo].plazas * .82, 0)) * MALETAS); };
+    function precio(s, a, k, niv) { const T = PARTES[k], n = diarios(s, a), g = NIVEL[niv].k * (car(a) ? car(a).paga : 1); return Math.round((T.base ? T.base * Math.min(1.9, .85 + .15 * n) * Math.min(1, Math.max(.35, n)) : T.porVuelo ? T.porVuelo * 7 * n : T.porMaleta * maletas(s, a)) * g / 10) * 10; }
     const acepta = (s, a, niv) => fe(s, a) >= NIVEL[niv].pide;
     const libres = (s, k) => { if (!PARTES[k].obj) return k === 'maletas' && !(s.apt.mal && s.apt.mal.on) ? 0 : 9; const r = s.apt.res || {}; return Math.max(0, objetos(s, k).filter(m => !r[m.id]).length - PARTES[k].guarda); };
     const interesadas = (s, k) => [...new Set(s.apt.contratos.map(c => c.aer))].filter(a => car(a) && quiere(s, a, k) > tiene(s, a, k));

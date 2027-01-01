@@ -1,5 +1,6 @@
 // La aerolínea por dentro: conexiones, alianzas, cabinas, servicio, tripulaciones y colores. No conoce la pantalla.
 (function (raiz) {
+  const MUN = raiz.Mundiales || require('./mundiales.js');
   const DIA = 1440, SEM = 7 * DIA, MIN = 45, MAX = 240, HORAS = 40, COMP = 60, HEX = /^#[0-9a-f]{6}$/i;
   const cl = (x, a, b) => Math.max(a, Math.min(b, x));
   // f: asientos. conf: atractivo por hora de vuelo. neg: ingreso extra en clientela de negocios
@@ -35,7 +36,11 @@
     const costeServ = (s, d) => servicio(s, d).coste * BANDAS[banda(d)].kc;
     // Cada trimestre dentro de una alianza suma un 10 % a lo que aporta, hasta un 40 %
     const antiguo = s => s.cia.ali ? 1 + .1 * Math.min(4, Math.floor((s.t - s.cia.ali.desde) / (13 * SEM))) : 1;
-    const socia = (s, d) => s.cia.ali && ALIANZAS[s.cia.ali.id].hubs.includes(d) ? ALIANZAS[s.cia.ali.id].dem * antiguo(s) : 0;
+    const deAli = (Z, d) => (Z.hubs.includes(d) ? Z.dem : 0) + (Z.propio && Z.propio.dem && MUN.toca(Z.propio.si, D.DESTINOS[d], H.KM[d]) ? Z.propio.dem : 0);
+    const socia = (s, d) => s.cia.ali ? deAli(ALIANZAS[s.cia.ali.id], d) * antiguo(s) : 0;
+    const ahorroAli = s => { const Z = s.cia.ali && ALIANZAS[s.cia.ali.id]; return Z && Z.propio && Z.propio.comb ? 1 - (1 - Z.propio.comb) * antiguo(s) : 1; };
+    // Conecta contigo quien ha pactado, y también las compañías de tu alianza que vuelan en tu aeropuerto
+    const conecta = (s, c) => !!c.pacto || !c.rival && MUN.hermana(s, c.aer);
     // ---------- Tripulaciones ----------
     const horas = a => a.plan.reduce((n, p) => n + 2 * H.bloque(a.modelo, p.dest), 0) / 60, de = (s, id) => s.cia.trip.filter(t => t.av === id);
     function efectos(s, id) { const E = { puntual: 0, cercana: 0, sobria: 0, exp: 0 }; if (!s.cia.trip.length || !id) return E; const T = de(s, id), a = T.length && H.avion(s, id); if (!a) return E; const n = Math.max(T.length, Math.ceil(horas(a) / HORAS)); for (const t of T) { if (t.rasgo) E[t.rasgo] += 1 / n; E.exp += t.exp / 100 / n; } return E; }
@@ -59,8 +64,8 @@
     const rinde = (v, d) => { const c = cab(v); return c.neg ? 1 + c.neg * D.DESTINOS[d].neg * (1 + Math.min(1, H.bloque(v.modelo, d) / 480)) : 1; };
 
     // En el juego libre cada alianza reúne aeropuertos grandes de esa parte del mundo
-    const HUBS = {}; for (const id in ALIANZAS) HUBS[id] = ALIANZAS[id].hubs;
-    const ajusta = () => Object.keys(ALIANZAS).forEach((id, i) => { const B = D.BASE; ALIANZAS[id].hubs = B.libre ? Object.keys(D.DESTINOS).filter((_, j) => j < 21 && j % 3 === i) : HUBS[id]; }); ajusta(); D.alSituar.push(ajusta);
+    const HUBS = {}, VIEJAS = Object.assign({}, ALIANZAS); for (const id in ALIANZAS) HUBS[id] = ALIANZAS[id].hubs;
+    const ajusta = () => { for (const id in ALIANZAS) delete ALIANZAS[id]; Object.assign(ALIANZAS, D.mundial ? MUN.ALIANZAS : VIEJAS); if (D.mundial) { for (const id in ALIANZAS) ALIANZAS[id].hubs = MUN.miembros(id).map(a => D.anclas && D.anclas[MUN.clave(a)] || MUN.hubDe(a)).filter((h, i, L) => L.indexOf(h) === i && D.DESTINOS[h]); return; } Object.keys(ALIANZAS).forEach((id, i) => { const B = D.BASE; ALIANZAS[id].hubs = B.libre ? Object.keys(D.DESTINOS).filter((_, j) => j < 21 && j % 3 === i) : HUBS[id]; }); }; ajusta(); D.alSituar.push(ajusta);
 
     // ---------- Conexiones ----------
     const sitios = new Map(); D.alSumar.push(() => { sitios.clear(); mercados.clear(); });
@@ -79,9 +84,9 @@
     function enlaces(s, dia, loc, desc) {
       const C = s.cia, k = 1 - (desc == null ? C.desc : desc), E = [], S = [], mes = H.mes(s.t), fama = (.75 + s.rep / 200) * (C.ali ? 1 + (ALIANZAS[C.ali.id].con - 1) * antiguo(s) : 1);
       for (const a of s.aviones) for (const p of a.plan) { if (!s.rutas[p.dest]) continue; const r = H.llega(a.modelo, p.dest, p.dep), vuelve = (p.dia + Math.floor(r / DIA)) % 7 === dia; if (p.dia !== dia && !vuelve) continue; const q = loc.get(p.id), pl0 = plazas(a), pl = (pl0 - H.quita(s, p.dest, pl0)) * .97, pr = s.rutas[p.dest].precio * k, X = sitio(p.dest), base = { k: p.id, d: p.dest, X, pr }; if (vuelve) E.push(Object.assign({ t: r % DIA, libre: Math.max(0, pl - q.vuelta) }, base)); if (p.dia === dia) S.push(Object.assign({ t: p.dep, libre: Math.max(0, pl - q.ida) }, base)); }
-      for (const c of s.apt.contratos) { const X = c.pacto && sitio(c.ciudad); if (!X) continue; const b = { k: 'c' + c.id, d: null, X, pr: .8 * (38 + X.km * .053), libre: 14 }; E.push(Object.assign({ t: c.hora }, b)); S.push(Object.assign({ t: c.hora + P.ESCALA }, b, { libre: 14 })); }
-      const G = new Map(); for (const e of E) for (const f of S) { const w = f.t - e.t; if (w < MIN || w > (f.d ? MAX : 110) || (!e.d && !f.d) || e.X.nombre === f.X.nombre) continue; const m = mercado(e.X, f.X); if (!m.q) continue; const g = e.X.nombre + '>' + f.X.nombre, z = G.get(g) || { m, L: [] }; z.L.push({ e, f, w: espera(w), min: w }); G.set(g, z); }
-      const L = []; for (const { m, L: I } of G.values()) { const suma = I.reduce((n, i) => n + i.w, 0), { e, f } = I[0], T = (D.TEMPORADA[e.X.est][mes] + D.TEMPORADA[f.X.est][mes]) / 2, Q = m.q * T * fama * Math.min(2, Math.pow((e.pr + f.pr) / m.ref, -1.7)) * (1 - Math.exp(-1.2 * suma)); for (const i of I) L.push({ e: i.e, f: i.f, min: i.min, q: Q * i.w / suma, val: (i.e.d ? i.e.pr : 0) + (i.f.d ? i.f.pr : 0) }); }
+      for (const c of s.apt.contratos) { const X = conecta(s, c) && P.vuela(c, dia) && sitio(c.ciudad); if (!X) continue; const b = { k: 'c' + c.id, d: null, X, pr: .8 * (38 + X.km * .053), libre: 14 }; E.push(Object.assign({ t: c.hora }, b)); S.push(Object.assign({ t: c.hora + P.ESCALA }, b, { libre: 14 })); }
+      const EM = H.empuja(s), G = new Map(); for (const e of E) for (const f of S) { const w = f.t - e.t; if (w < MIN || w > (f.d ? MAX : 110) || (!e.d && !f.d) || e.X.nombre === f.X.nombre) continue; const m = mercado(e.X, f.X); if (!m.q) continue; const g = e.X.nombre + '>' + f.X.nombre, z = G.get(g) || { m, L: [] }; z.L.push({ e, f, w: espera(w), min: w }); G.set(g, z); }
+      const L = []; for (const { m, L: I } of G.values()) { const suma = I.reduce((n, i) => n + i.w, 0), { e, f } = I[0], T = (D.TEMPORADA[e.X.est][mes] + D.TEMPORADA[f.X.est][mes]) / 2, Q = m.q * (EM && e.d && f.d && EM.has(e.d + f.d) ? 1.5 : 1) * T * fama * Math.min(2, Math.pow((e.pr + f.pr) / m.ref, -1.7)) * (1 - Math.exp(-1.2 * suma)); for (const i of I) L.push({ e: i.e, f: i.f, min: i.min, q: Q * i.w / suma, val: (i.e.d ? i.e.pr : 0) + (i.f.d ? i.f.pr : 0) }); }
       L.sort((a, b) => b.val - a.val || (a.e.k + '>' + a.f.k < b.e.k + '>' + b.f.k ? -1 : 1)); const R = []; for (const x of L) { const n = Math.min(x.q, x.e.libre, x.f.libre); if (n < .05) continue; x.e.libre -= n; x.f.libre -= n; R.push({ a: x.e.k, b: x.f.k, da: x.e.d, db: x.f.d, A: x.e.X.nombre, C: x.f.X.nombre, ta: x.e.t, tb: x.f.t, min: x.min, n, val: x.val }); } return R;
     }
     // Lo que deja cada viajero en conexión, ya pagadas tasas y servicio
@@ -101,7 +106,7 @@
     function abrirDia(s, az) { const hoy = Math.floor(s.t / DIA), C = s.cia; if (C.con.hoy === hoy) return; const loc = locales(s), E = enlaces(s, hoy % 7, loc); C.con = { hoy, L: E.map(x => ({ a: x.a, b: x.b, n: Math.floor(x.n * (.8 + az() * .4) + az()) })).filter(x => x.n) }; if (C.soc.length) C.con.K = H.abreDia(s, hoy % 7, loc, E, az); }
     const lista = (s, k, lado) => s.cia.con.hoy === Math.floor(s.t / DIA) ? s.cia.con.L.filter(x => x[lado] === k) : [], cuenta = L => L.reduce((n, x) => n + x.n, 0);
     // ¿Sigue en pie el segundo vuelo?
-    function vigente(s, x) { const hoy = Math.floor(s.t / DIA); if (typeof x.b === 'string') return s.apt.contratos.some(c => 'c' + c.id === x.b && c.pacto && c.nop !== hoy); return s.aviones.some(a => a.plan.some(p => p.id === x.b && p.dia === hoy % 7 && p.ult !== hoy && !(a.parado > hoy * DIA + p.dep))); }
+    function vigente(s, x) { const hoy = Math.floor(s.t / DIA); if (typeof x.b === 'string') return s.apt.contratos.some(c => 'c' + c.id === x.b && conecta(s, c) && P.vuela(c, hoy) && c.nop !== hoy); return s.aviones.some(a => a.plan.some(p => p.id === x.b && p.dia === hoy % 7 && p.ult !== hoy && !(a.parado > hoy * DIA + p.dep))); }
     // Quien acaba de llegar pasa a esperar su segundo vuelo; con el embarque abierto se reservan al menos 15 minutos para desembarcar y cambiar de puerta
     function enlaza(s, L) {
       const hoy = Math.floor(s.t / DIA), R = []; let pl; for (const x of L) { const v = s.apt.vuelos.find(q => typeof x.b === 'string' ? q.key === x.b + '-' + hoy : q.pid === x.b && q.hoy === hoy); let n = x.n; if (v && typeof x.b === 'string') { pl = s.apt.contratos.find(c => 'c' + c.id === x.b); n = Math.min(n, Math.max(0, D.MODELOS[pl.modelo].plazas - v.pax)); } if (!v || (v.abierto && Math.max(v.dep+(v.av1||0),v.ult||0)-s.t<15)) { s.semana.perdCon += x.n; continue; } if (n < x.n) s.semana.perdCon += x.n - n; if (!n) continue; v.pax += n; v.q = (v.q || 0) + n; s.semana.con += n; R.push({ v: v.id, n }); } return R;
@@ -132,7 +137,8 @@
     // ---------- Alianzas ----------
     function requisitos(s, id) {
       const p = ALIANZAS[id].pide, w = s.historial[s.historial.length - 1], n = Object.keys(s.rutas).filter(d => H.vuelosRuta(s, d).length).length, L = [{ texto: `${p.rutas} rutas con vuelos`, ok: n >= p.rutas, hay: String(n) }, { texto: `Reputación de ${p.rep}`, ok: s.rep >= p.rep, hay: String(Math.round(s.rep)) }];
-      if (p.punt) L.push({ texto: `Puntualidad del ${Math.round(p.punt * 100)} %`, ok: !!w && w.punt != null && w.punt >= p.punt, hay: w && w.punt != null ? Math.round(w.punt * 100) + ' %' : '–' }); if (p.largo) { const k = Object.keys(s.rutas).filter(d => H.KM[d] > 3500 && H.vuelosRuta(s, d).length).length; L.push({ texto: 'Una ruta de más de 3.500 km con vuelos', ok: k >= p.largo, hay: String(k) }); } if (p.serv) L.push({ texto: 'Al menos bebida y aperitivo en vuelos medios y largos', ok: s.cia.serv.m !== 'venta' && s.cia.serv.l !== 'venta', hay: '' }); return L;
+      if (p.punt) L.push({ texto: `Puntualidad del ${Math.round(p.punt * 100)} %`, ok: !!w && w.punt != null && w.punt >= p.punt, hay: w && w.punt != null ? Math.round(w.punt * 100) + ' %' : '–' }); if (p.largo) { const k = Object.keys(s.rutas).filter(d => H.KM[d] > 3500 && H.vuelosRuta(s, d).length).length; L.push({ texto: 'Una ruta de más de 3.500 km con vuelos', ok: k >= p.largo, hay: String(k) }); } const con = f => Object.keys(s.rutas).filter(d => f(D.DESTINOS[d], H.KM[d]) && H.vuelosRuta(s, d).length).length;
+      const llega = p.zona && Object.keys(D.DESTINOS).some(d => MUN.toca(p.zona, D.DESTINOS[d])); if (p.zona && !llega) { const k = con((x, km) => km > 3500); L.push({ texto: 'Una ruta de más de 3.500 km con vuelos', ok: k > 0, hay: String(k) }); } else if (p.zona) { const k = con(x => MUN.toca(p.zona, x)); L.push({ texto: `Una ruta con vuelos a ${MUN.ZONA[p.zona]}`, ok: k > 0, hay: String(k) }); } if (p.corta) { const k = con((x, km) => km < 1000); L.push({ texto: `${p.corta} rutas de menos de 1.000 km`, ok: k >= p.corta, hay: String(k) }); } if (p.serv) L.push({ texto: 'Al menos bebida y aperitivo en vuelos medios y largos', ok: s.cia.serv.m !== 'venta' && s.cia.serv.l !== 'venta', hay: '' }); return L;
     }
     // Lo que aportaría cada semana, antes y después de su cuota
     function valor(s, id) { const sin = ensaya(s, s.cia, 'ali', null), con = ensaya(s, s.cia, 'ali', { id, desde: s.t, faltas: 0 }), w = s.historial.slice(-4), ing = w.length ? w.reduce((n, h) => n + h.ing, 0) / w.length : 0; return { trae: con - sin, cuesta: ing * ALIANZAS[id].cuota }; }
@@ -161,7 +167,7 @@
       const f = Number.isFinite, T = t => t && f(t.id) && typeof t.nombre === 'string' && D.MODELOS[t.modelo] && RASGOS[t.rasgo] && f(t.exp) && f(t.sueldo);
       return !!C && DESCUENTOS.includes(C.desc) && f(C.vuelve) && !!C.serv && Object.keys(BANDAS).every(b => SERVICIO[C.serv[b]]) && !!C.marca && HEX.test(C.marca.a) && HEX.test(C.marca.b) && !!DISENOS[C.marca.dis] && !!EMBLEMAS[C.marca.emb] && Array.isArray(C.trip) && C.trip.every(t => T(t) && f(t.av)) && Array.isArray(C.of) && C.of.every(T) && !!C.con && f(C.con.hoy) && Array.isArray(C.con.L) && C.con.L.every(x => x && f(x.n)) && H.socValido(C) && (!C.ali || (!!ALIANZAS[C.ali.id] && f(C.ali.faltas) && f(C.ali.desde)));
     }
-    return { nueva, cab, plazas, banda, costeServ, antiguo, espera, locales, deja, libres, perdidas, abriria, horas, de, efectos, ahorro, sueldos, ofertas, contratar, asignar, despedir, cubre, confort, rinde, enlaces, prevision, total, ensaya, abrirDia, lista, cuenta, vigente, enlaza, mejoras, aplicar, pactar, requisitos, valor, entrar, salir, reforma, cabinas, cambiarCabina, compararCabinas, compararServicio, compararDescuento, ponServicio, ponDescuento, pintar, costes, fama, repaso, valido };
+    return { par: (a, b) => mercado(sitio(a), sitio(b)).q, ahorroAli, conecta, nueva, cab, plazas, banda, costeServ, antiguo, espera, locales, deja, libres, perdidas, abriria, horas, de, efectos, ahorro, sueldos, ofertas, contratar, asignar, despedir, cubre, confort, rinde, enlaces, prevision, total, ensaya, abrirDia, lista, cuenta, vigente, enlaza, mejoras, aplicar, pactar, requisitos, valor, entrar, salir, reforma, cabinas, cambiarCabina, compararCabinas, compararServicio, compararDescuento, ponServicio, ponDescuento, pintar, costes, fama, repaso, valido };
   }
   const E = { CABINAS, SERVICIO, BANDAS, ALIANZAS, RASGOS, DISENOS, EMBLEMAS, DESCUENTOS, HORAS, COMP, MIN, MAX, crear };
   raiz.Aerolinea = E; if (typeof module !== 'undefined') module.exports = E;

@@ -118,7 +118,7 @@ window.Campana=(()=>{
       '<p class="bn-line">Una puerta en la bahía · Petición en hora punta. Si aceptas, el puesto se asignará entre los disponibles al llegar. Tu próximo avión podría tener que esperar.</p>':'';
     for(let h=420;h<=1260;h+=30){
       if(h===q.hora)continue;
-      const r=M.ops.hueco(s,h,q.modelo,F);if(r.pista&&r.dias)alt.push({h,...r});
+      const r=M.ops.hueco(s,h,q.modelo,F,q.dias);if(r.pista&&r.dias)alt.push({h,...r});
     }
     const a=alt.sort((x,y)=>y.dias-x.dias||x.n-y.n||Math.abs(x.h-q.hora)-Math.abs(y.h-q.hora))[0];
     const O={aceptar:{...q},otra:a&&{...q,hora:a.h,tarifa:Math.round(q.tarifa*.8)}};

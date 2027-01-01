@@ -83,13 +83,15 @@
     function ofertas(s) {
       if (s.t < 3 * SEM) return; for (const k in RIVALES) {
         const L = Object.keys(W(s).rivales[k].rutas).filter(d => !enCasa(s, k, d)); if (!L.length || azar(s) > .6) continue; const R = RIVALES[k], comp = L.filter(d => s.rutas[d]), d = (comp.length && azar(s) < .7 ? comp : L)[Math.floor(azar(s) * (comp.length ? comp.length : L.length))] || L[0], A = s.apt;
-        A.ofertas.unshift({ id: A.nid++, aer: R.nombre, rival: k, dest: d, ciudad: nom(d), modelo: R.modelo, hora: 480 + Math.floor(azar(s) * 25) * 30, tarifa: R.modelo === 'A320' ? 2300 : 1500, porPax: 3.4, semanas: 12 });
+        A.ofertas.unshift({ id: A.nid++, aer: R.nombre, rival: k, dest: d, ciudad: nom(d), modelo: R.modelo, hora: 480 + Math.floor(azar(s) * 25) * 30, tarifa: R.modelo === 'A320' ? 2300 : 1500, porPax: 3.4, semanas: 12, ...(s.eco && s.eco.v === 2 ? { dias: [0, 2, 4] } : {}) });
       }
     }
     // Un rival puede pujar por un slot subastado
     function puja(s, az) { if (az() > .4) return null; const L = []; for (const k in RIVALES) for (const d in W(s).rivales[k].rutas) if (!enCasa(s, k, d)) L.push([k, d]); if (!L.length) return null; const [k, d] = L[Math.floor(az() * L.length)], R = RIVALES[k]; return { aer: R.nombre, rival: k, dest: d, ciudad: nom(d), modelo: R.modelo, tarifa: R.modelo === 'A320' ? 1900 : 1200, porPax: 3.4 }; }
     function firmar(s, id) {
-      const q = s.apt.ofertas.find(z => z.id === id), r = P.firmar(s, id); if (r.ok && q.rival) { const v = W(s).rivales[q.rival].rutas; if (!v[q.dest]) v[q.dest] = ruta(H.precioRef(q.dest), 7, s.t); v[q.dest].frec = Math.max(7, v[q.dest].frec); }
+      // Entre la propuesta y la firma, otro vuelo puede haberse quedado con esa hora de pista
+      if (s.eco && s.eco.v === 2) { const q = s.apt.ofertas.find(z => z.id === id); if (q && !H.ops().hueco(s, q.hora, q.modelo, null, q.dias).pista) { const h = H.con().horaLibre(s, q.modelo, q.hora, 120, q.dias); if (!h) return { ok: false, msg: 'A esa hora la pista ya está ocupada, y no queda otra libre en dos horas. Mueve otro vuelo o mejora la pista.' }; H.aviso(s, `${q.aer} volará a las ${Math.floor(h / 60)}:${String(h % 60).padStart(2, '0')}: a la hora que pedía, la pista ya está ocupada.`, 'info'); q.hora = h; } }
+      const q = s.apt.ofertas.find(z => z.id === id), r = P.firmar(s, id); if (r.ok) H.con().nace(s, q); if (r.ok && q.rival) { const v = W(s).rivales[q.rival].rutas; if (!v[q.dest]) v[q.dest] = ruta(H.precioRef(q.dest), P.nd(q), s.t); v[q.dest].frec = Math.max(P.nd(q), v[q.dest].frec); }
       return r;
     }
     function promocionar(s, d) {

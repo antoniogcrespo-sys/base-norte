@@ -1,11 +1,11 @@
 // Empezar en tierra: tres aerolíneas, propuestas semanales, subvenciones, licencia y dos cajas
 const { test } = require('node:test'), ok = require('node:assert/strict'), D = require('../datos.js'), M = require('../motor.js'), P = require('../aeropuerto.js'), C = M.con;
-const nueva = (b = 'SDR', n = 3, semilla = 7) => { const s = M.nuevaTierra('Prueba', semilla, b); if (n) ok.ok(C.elegir(s, s.eco.cand.slice(0, n).map(q => q.aer)).ok); return s; };
+const nueva = (b = 'SDR', n = 3, semilla = 7) => { const s = M.nuevaTierra('Prueba', semilla, b, 1); if (n) ok.ok(C.elegir(s, s.eco.cand.slice(0, n).map(q => q.aer)).ok); return s; };
 const semanas = (s, n) => { const fin = (Math.floor(s.t / M.SEM) + n) * M.SEM; while (s.t < fin && !s.fin) { M.avanzar(s, fin - s.t); const c = s.mundo.crisis && M.mundo.crisis(s); if (c) M.mundo.decidir(s, c.opciones.find(o => o.puede).id); } };
 const conLicencia = (caja = 1500000) => { const s = nueva(); s.eco.lic = 1; s.caja = caja; ok.ok(C.crea(s, 900000).ok); return s; };
 
 test('La partida clásica no cambia', () => { const s = M.nueva('X', 3, 'SDR'); ok.equal(s.eco, undefined); ok.equal(s.aviones.length, 1); ok.equal(s.caja, D.BASE.caja); ok.equal(M.entrada('ATR'), D.MODELOS.ATR.entrada || D.MODELOS.ATR.alquiler * 4); });
-test('Empieza sin aviones y con tres aerolíneas distintas hacia el mismo destino, en cualquier base', () => { for (const b of ['SDR', 'VLC', 'LEN', 'MAD-g', 'BOG-p', 'NRT-m']) { const s = M.nuevaTierra('X', 5, b); ok.equal(s.aviones.length, 0); ok.equal(new Set(s.eco.cand.map(q => q.aer)).size, 3); ok.ok(s.eco.ciudad); for (const n of [1, 2, 3]) ok.ok(C.previa(s, s.eco.cand.slice(0, n).map(q => q.aer)).sem > 5000); } });
+test('Empieza sin aviones y con tres aerolíneas distintas hacia el mismo destino, en cualquier base', () => { for (const b of ['SDR', 'VLC', 'LEN', 'MAD-g', 'BOG-p', 'NRT-m']) { const s = M.nuevaTierra('X', 5, b, 1); ok.equal(s.aviones.length, 0); ok.equal(new Set(s.eco.cand.map(q => q.aer)).size, 3); ok.ok(s.eco.ciudad); for (const n of [1, 2, 3]) ok.ok(C.previa(s, s.eco.cand.slice(0, n).map(q => q.aer)).sem > 5000); } });
 test('Una, dos o tres: la exclusiva paga más por vuelo y da más para obras', () => {
   const a = nueva('SDR', 1), b = nueva('SDR', 2), c = nueva('SDR', 3), t = s => s.apt.contratos[0].tarifa; ok.equal(a.apt.contratos.length, 2); ok.equal(b.apt.contratos.length, 2); ok.equal(c.apt.contratos.length, 3); ok.ok(t(a) > t(b) && t(b) > t(c)); ok.ok(a.caja > b.caja && b.caja > c.caja); ok.equal(a.apt.ofertas.length, 0); ok.equal(C.elegir(a, ['Volantia']).ok, false);
 });

@@ -27,6 +27,9 @@ Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), desc
 - Probar seis desafíos cortos, con plazo y hasta tres estrellas cada uno.
 - Ordenar las filas de embarque y poner control de pasaportes para los vuelos que cruzan una frontera.
 - Empezar solo con el aeropuerto: firmar con aerolíneas, cobrar subvenciones y alquilar mostradores, puertas u oficinas hasta poder crear tu propia compañía.
+- Crecer poco a poco: de una ruta diaria dentro del país a un gran aeropuerto, con cinco tipos de aerolínea, rutas que piden más días y horarios según lo que aguanta la pista.
+- Separar el embarque internacional con pasaportes y pedir a las aerolíneas que cambien de hora.
+- Entrar en una de seis alianzas mundiales y elegir en qué rutas pones tu código.
 - Vender tu aeropuerto y mudarte a otro de los doce en venta, inspirados en aeropuertos reales y cada uno con sus problemas: desde La Gomera hasta uno redondo, uno hexagonal y uno en estrella.
 
 ## Colaborar

@@ -35,7 +35,7 @@
       return L;
     }
     // Al jugar varias semanas seguidas, motivo para pararse
-    function motivo(s) { if (s.fin) return 'La partida ha terminado.'; if (s.mundo.crisis) return 'Hay una crisis que decidir.'; const a = sucesos(s).find(x => x.imp); if (a) return a.texto; return s.ops.sub.some(q => q.of && q.hasta - s.t > 7 * DIA) ? 'Han llegado ofertas para un slot.' : ''; }
+    function motivo(s) { if (s.fin) return 'La partida ha terminado.'; if (s.mundo.crisis) return 'Hay una crisis que decidir.'; const a = sucesos(s).find(x => x.imp); if (a) return a.texto; if (s.eco && s.eco.v === 2 && s.apt.ofertas.some(q => q.cad && q.cad - s.t > 3.5 * 7 * DIA)) return 'Ha llegado una propuesta de una aerolínea.'; return s.ops.sub.some(q => q.of && q.hasta - s.t > 7 * DIA) ? 'Han llegado ofertas para un slot.' : ''; }
     const f = Number.isFinite, dias = L => Array.isArray(L) && L.length <= 7 && L.every(x => x && [x.d, x.v, x.p, x.t].every(f));
     const valido = R => !!R && [R.n, R.marca].every(f) && dias(R.dias) && dias(R.ult) && Array.isArray(R.ac) && R.ac.length === 3 && R.ac.every(f);
     return { pon, paso, hasta, dia, hoy, sucesos, bandeja, motivo, valido };

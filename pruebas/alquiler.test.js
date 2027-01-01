@@ -1,6 +1,6 @@
 // Alquilar el aeropuerto por partes y competir con una aerolínea en su ruta
 const { test } = require('node:test'), ok = require('node:assert/strict'), D = require('../datos.js'), M = require('../motor.js'), P = require('../aeropuerto.js'), C = M.con, R = M.par;
-const nueva = (b = 'SDR', semilla = 7) => { const s = M.nuevaTierra('Prueba', semilla, b); ok.ok(C.elegir(s, s.eco.cand.map(q => q.aer)).ok); return s; };
+const nueva = (b = 'SDR', semilla = 7) => { const s = M.nuevaTierra('Prueba', semilla, b, 1); ok.ok(C.elegir(s, s.eco.cand.map(q => q.aer)).ok); return s; };
 const semanas = (s, n) => { const fin = (Math.floor(s.t / M.SEM) + n) * M.SEM; while (s.t < fin && !s.fin) { M.avanzar(s, fin - s.t); const c = s.mundo.crisis && M.mundo.crisis(s); if (c) M.mundo.decidir(s, c.opciones.find(o => o.puede).id); } };
 const fila = (s, k) => R.mercado(s).find(q => q.k === k), fe = (s, n) => { for (const a in s.eco.cias) s.eco.cias[a].fe = n; };
 const conRuta = (modelo = 'ATR') => { const s = nueva(); semanas(s, 1); s.eco.lic = 1; s.caja = 3000000; ok.ok(C.crea(s, 1500000).ok); ok.ok(M.alquilar(s, modelo).ok); const c = s.apt.contratos[0], d = Object.keys(D.DESTINOS).find(x => D.DESTINOS[x].nombre === c.ciudad); return { s, c, d }; };

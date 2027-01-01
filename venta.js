@@ -168,6 +168,8 @@
       for (const p of P.PISOS) for (const c of P.planta(A, p)) if (c !== '0') n += P.SUELO[p][0];
       for (const k in A.tierra || {}) n += P.TIERRAS[k].coste[B.tierra || 'SDR'] * (B.caro || 1); for (const k in A.pm || {}) if (P.PISTAS[k]) n += P.PISTAS[k].coste; if (A.p2) n += (B.reserva || P.PISTA2).coste; return n + 9000 * (A.pistaMas || 0);
     }
+    // Con frecuencias semanales, no todos los vuelos son diarios: los segundos del día y las aerolíneas baratas descansan algunos
+    const BARATA = ['Volantia', 'Azul Express'], pauta = (aer, otra) => BARATA.includes(aer) ? otra ? [0, 2, 4, 6] : [0, 2, 3, 4, 6] : otra ? [0, 1, 2, 3, 4] : null, cuentasDe = (s, V) => s.eco && s.eco.v === 2 && V.cuentas2 || V.cuentas;
     const precioDe = (neto, obra) => red(Math.max(250000, SEMANAS * Math.max(0, neto) + OBRA * obra));
     // Lo que te dan por el tuyo: veinte semanas de lo que gana el aeropuerto, más parte de lo construido
     function tuyo(s) {
@@ -188,9 +190,9 @@
     // En cada partida toca una combinación distinta de problemas ocultos, siempre la misma para esa partida
     function ocultos(s, c) { let h = 7; for (const q of c + '|' + s.nombre + '|' + (s.salida || s.base)) h = Math.imul(h, 31) + q.charCodeAt(0) | 0; const L = LISTA[c].ocultos.filter((k, i) => frac(Math.sin(h % 9973 + i * 12.9898) * 43758.5453) < .5); return L; }
     function ficha(s, c) {
-      const V = LISTA[c], B = D.base(idDe(c)), e = reg(s), insp = e.insp.includes(c), O = ocultos(s, c), K = V.cuentas, lista = red(precioDe(K.neto, obras(muestra(c), B)) * TRATO * (V.codicia || 1)), rebaja = insp ? O.reduce((n, k) => n + OCULTOS[k].cuesta, 0) : 0, T = tuyo(s), precio = lista - rebaja, queda = s.caja + T.valor - precio;
+      const V = LISTA[c], B = D.base(idDe(c)), e = reg(s), insp = e.insp.includes(c), O = ocultos(s, c), K = cuentasDe(s, V), lista = red(precioDe(K.neto, obras(muestra(c), B)) * TRATO * (V.codicia || 1)), rebaja = insp ? O.reduce((n, k) => n + OCULTOS[k].cuesta, 0) : 0, T = tuyo(s), precio = lista - rebaja, queda = s.caja + T.valor - precio;
       const msg = s.fin ? 'La partida ha terminado.' : s.eco.fase === 'elige' ? 'Primero elige con qué aerolíneas abre tu aeropuerto.' : T.semanas < MINSEM ? `Nadie compra un aeropuerto sin ver sus cuentas: llevas ${T.semanas} de ${MINSEM} semanas.` : s.mundo.crisis ? 'Resuelve antes la crisis en marcha.' : queda < COLCHON ? `Te faltan ${(COLCHON - queda).toLocaleString('es-ES', { useGrouping: 'always' })} €. Hay que llegar con ${COLCHON.toLocaleString('es-ES', { useGrouping: 'always' })} € para empezar.` : '';
-      return { cod: c, id: idDe(c), V, B, insp, ocultos: insp ? O.map(k => OCULTOS[k]) : null, lista, rebaja, precio, venta: T.valor, queda, puede: !msg, msg, cuentas: K };
+      return { cod: c, id: idDe(c), V, B, insp, ocultos: insp ? O.map(k => OCULTOS[k]) : null, lista, rebaja, precio, venta: T.valor, queda, puede: !msg, msg, cuentas: K, sem: s.eco && s.eco.v === 2 ? V.vuelos.reduce((n, [a, d], i) => n + (pauta(a, V.vuelos.slice(0, i).some(q => q[0] === a && q[1] === d)) || [0, 1, 2, 3, 4, 5, 6]).length, 0) : 0 };
     }
     const mercado = s => on(s) ? Object.keys(LISTA).filter(c => c !== cod(s) && !reg(s).pasado.some(q => q.cod === c)).sort((a, b) => LISTA[a].orden - LISTA[b].orden).map(c => ficha(s, c)) : [];
     function inspeccionar(s, c) {
@@ -210,12 +212,13 @@
       const V = m.V, e = s.eco, mucho = e.fase === 'aire', copia = x => JSON.parse(JSON.stringify(x)), n = H.nueva(s.nombre, s.rng, m.id, s.t), por = Object.keys(s.bol.fus);
       D.tierra = true; n.avisos = []; n.nid = s.nid; n.aviones = m.cabe.map(a => { const b = Object.assign(copia(a), { plan: [], vuelo: null, libre: s.t, puesto: 0, entrega: Math.min(a.entrega, s.t) }); for (const k of ['rel', 'reserva', 'parado', 'pasarela', 'extra']) delete b[k]; return b; });
       n.caja = m.queda; n.prestamo = s.prestamo; n.etapa = s.etapa; n.rep = V.rep; n.sat = V.sat; n.lab = copia(s.lab); for (const k of ['ritmo', 'guiada', 'diarioBN', 'gastosBN']) if (s[k] != null) n[k] = copia(s[k]);
-      Object.assign(n.cia, { desc: s.cia.desc, serv: copia(s.cia.serv), marca: copia(s.cia.marca), trip: copia(s.cia.trip).map(t => m.vuelve.some(a => a.id === t.av) ? Object.assign(t, { av: 0 }) : t) });
+      Object.assign(n.cia, { desc: s.cia.desc, serv: copia(s.cia.serv), marca: copia(s.cia.marca), trip: copia(s.cia.trip).map(t => m.vuelve.some(a => a.id === t.av) ? Object.assign(t, { av: 0 }) : t) }); if (s.cia.mun) n.cia.mun = 1;
       n.bol = Object.assign(H.bolsa(n), { tuyo: s.bol.tuyo, en: copia(s.bol.en), fus: copia(s.bol.fus), renta: copia(s.bol.renta), hist: copia(s.bol.hist) });
-      const gente = V.cuentas.pax, pasado = reg(s).pasado.concat({ cod: cod(s) || s.base, base: s.base, nombre: D.nombreBase(s.base), hasta: s.t, venta: m.venta, semanas: s.historial.length });
+      const gente = cuentasDe(s, V).pax, pasado = reg(s).pasado.concat({ cod: cod(s) || s.base, base: s.base, nombre: D.nombreBase(s.base), hasta: s.t, venta: m.venta, semanas: s.historial.length });
       n.eco = { v: 1, fase: e.fase === 'aire' ? 'aire' : 'tierra', aire: mucho ? e.aire + m.vendidos + m.acc : 0, cias: {}, alq: [], cand: [], subs: [], subOf: [], falta: [], hechos: [], ciudad: '', caja0: n.caja, gente0: gente, ven: { insp: [], pasado } }; if (e.lic) n.eco.lic = 1;
       n.apt = plano(V); n.apt.ofertas = []; H.sincroniza(n); for (const k of por) if (H.esRival(k)) { H.retira(n, k); n.mundo.rivales[k].fus = s.bol.fus[k]; }
-      for (const [aer, d, modelo, hora, semanas] of V.vuelos) { H.con().alta(n, aer); const q = H.con().oferta(n, { aer, ciudad: D.DESTINOS[d] ? D.DESTINOS[d].nombre : d, modelo, hora, k: H.con().paga(aer) }, { semanas }); n.apt.ofertas.push(q); P.firmar(n, q.id); }
+      if (e.v === 2) n.eco.v = 2; const ya = new Set();
+      for (const [aer, d, modelo, hora, semanas] of V.vuelos) { H.con().alta(n, aer); const dias = e.v === 2 ? pauta(aer, ya.has(aer + d)) : null; ya.add(aer + d); const q = H.con().oferta(n, { aer, ciudad: D.DESTINOS[d] ? D.DESTINOS[d].nombre : d, modelo, hora, k: H.con().paga(aer) }, dias ? { semanas, dias } : { semanas }); n.apt.ofertas.push(q); P.firmar(n, q.id); }
       for (const c of n.apt.contratos) c.desde = n.t; // ya volaban antes de que llegaras
       // Quien ya te conoce llega con parte de la confianza que te tenía
       for (const a in n.eco.cias) { const z = e.cias[a]; n.eco.cias[a].fe = z ? Math.round(50 + (z.fe - 50) * .5) : 50; }
@@ -240,5 +243,7 @@
   }
   LISTA.GMZ.cuentas = { pax: 3000, neto: 8500 }; LISTA.LCY.cuentas = { pax: 7800, neto: 44000 }; LISTA.INN.cuentas = { pax: 5200, neto: 23000 };
   for (const [c, pax, neto] of [['BIO', 15500, 77000], ['GVA', 19000, 103000], ['PMI', 16500, 97000], ['LGW', 40000, 244000], ['MUC', 32600, 167000], ['ATL', 37000, 173000], ['CDG', 36800, 166000], ['PKX', 25500, 115000], ['TXL', 38500, 168000]]) LISTA[c].cuentas = { pax, neto };
+  // Lo mismo, con los vuelos repartidos por semanas
+  for (const [c, pax, neto] of [['GMZ', 2600, 5500], ['LCY', 7000, 38500], ['INN', 4300, 20000], ['BIO', 13500, 67000], ['GVA', 16000, 78000], ['PMI', 13000, 74000], ['LGW', 30500, 180000], ['MUC', 26800, 129000], ['ATL', 23300, 96000], ['CDG', 21300, 82000], ['PKX', 20000, 73000], ['TXL', 29800, 119000]]) LISTA[c].cuentas2 = { pax, neto };
   const E = { crear, instala, LISTA, OCULTOS }; raiz.Venta = E; if (typeof module !== 'undefined') module.exports = E;
 })(typeof window !== 'undefined' ? window : globalThis);

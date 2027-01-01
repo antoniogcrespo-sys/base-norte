@@ -1,3 +1,74 @@
+# Entrega 40 · Categorías y embarque internacional
+
+- Pantalla nueva: Aeropuerto, Categoría. Hay cuatro escalones: local, nacional, internacional y gran aeropuerto. Ves qué te falta para el siguiente y un botón para conseguirlo.
+- Al subir cobras un premio una vez (60.000, 150.000 y 400.000 €) y las propuestas de rutas llegan un 8 % más a menudo por escalón. Una categoría nunca se pierde.
+- Embarque internacional: un cristal separa una parte de la zona de embarque y solo se cruza por pasaportes. Cada vuelo va a la puerta de su parte. Los viajeros gastan allí un 35 % más, si hay tiendas dentro.
+- El juego te propone por dónde cortar, con el precio antes de aceptar, y se puede deshacer. También puedes pintar la zona a mano en Construir, Facturar y embarcar.
+- Cambios de hora: con la pista cargada puedes pedir a una aerolínea que mueva su vuelo hasta dos horas y media. Media hora es gratis; más lejos, pide una rebaja de hasta el 6 %. Está en Slots y en cada ruta. Ves el efecto antes y puedes deshacerlo.
+- Corregido: al comprar otro aeropuerto, las seis alianzas mundiales no aparecían hasta recargar la partida.
+- Si al abrir el juego falla la descarga de un archivo, lo reintenta solo antes de avisar.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35. Si ya tienes una, empieza en la categoría que le toca, sin premio. Las demás siguen igual.
+
+# Entrega 39 · Código compartido a fondo
+
+- Pantalla nueva: Compañía, Alianzas, «Tu red». Un mapa enseña adónde llegas con tus vuelos y con los de tus socias. Cuanto más gruesa es la línea, más gana ese enlace. Al pulsar una ciudad ves su detalle.
+- Con código compartido eliges en qué ciudades de tu socia pones tu código. En esas vendes más del doble y cobras comisión; en las demás queda el billete combinado. Hay ciudades que solo se venden si pones tu código.
+- Empiezas con tres ciudades por socia. Con 60 y con 80 de confianza puedes elegir una más cada vez.
+- También eliges cuáles de tus rutas vende ella. En esas hacen escala contigo un 50 % más de sus viajeros.
+- Antes de cambiar ves cuánto variaría tu semana. Si no quieres elegir, un reparto automático pone el código en las ciudades que suelen dejar más.
+- Vender una ciudad con tu código te da a conocer allí. Si luego abres ruta propia, empieza más llena: tras trece semanas, con el 81 % de los viajeros en vez del 55 %.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35. Las demás siguen igual.
+
+# Entrega 38 · Alianzas mundiales
+
+- Seis alianzas en lugar de tres, cada una de un tipo: Meridiano (tradicional), Arco Sur (bajo coste), Horizonte (largo radio de lujo), Anillo del Pacífico (Asia y Pacífico), Cruz del Sur (Latinoamérica) y Vecindad (regionales).
+- Cada una tiene una compañía líder fuerte y socias de varios continentes: 35 compañías en total. Son las mismas que pueden volar a tu aeropuerto, más nueve que solo conocerás como socias.
+- Cada alianza da una ventaja que las demás no dan: combustible más barato, más viajeros en vuelos largos, en rutas cortas, en ciudades de negocios, en Asia y Oceanía o en Latinoamérica.
+- Cada compañía enlaza en su propia ciudad. Sequana lleva siempre a París, juegues donde juegues.
+- Si una compañía de tu alianza ya vuela en tu aeropuerto, sus viajeros conectan con tus vuelos sin rebajarle la tarifa. Y cuando una compañía grande quiere venir, las de tu alianza pasan primero.
+- En Alianzas, «Alianzas mundiales» compara las seis con lo que te darían por semana. Al elegir una ves su mapa, sus compañías, lo que da, lo que cuesta y lo que pide.
+- Entrar es opcional. Los acuerdos que ya tuvieras siguen en el mismo aeropuerto.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35. Las demás conservan sus tres alianzas.
+
+# Entrega 37 · Tipos de aerolínea y competencia
+
+- Cada aerolínea es de un tipo: regional, bajo coste, tradicional, bandera extranjera o largo radio. El tipo decide a qué ciudades vuela, con qué avión, cuánto paga, cuánta gente atrae y cuánto aguanta si va vacía.
+- Veintiséis compañías nuevas con casa en otra ciudad, como Sequana en París, Rhenia en Fráncfort o Hudson en Nueva York. Vuelan solo a su gran aeropuerto. Las de bandera llegan a partir de 16 vuelos por semana y las de largo radio a partir de 45.
+- Otra compañía puede querer entrar en una ruta que va llena. Antes de firmar ves cómo quedaría cada una y cuánto cobrarías en total.
+- Si prefieres no dejarla entrar, la que ya estaba paga un 12 % más durante 26 semanas a cambio de la exclusiva. Se puede deshacer hasta que juegas la semana.
+- Cuando entra una segunda compañía, la primera pierde algo de confianza y a las dos semanas decide si baja precios. Si una acaba cerrando, la otra recupera a sus viajeros.
+- En Aeropuerto, Rutas, la lista «Qué aerolíneas puedes atraer» dice qué falta para que venga cada tipo.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35. Las demás siguen igual.
+
+# Entrega 36 · Rutas que crecen o se encogen
+
+- Cada ruta de otra aerolínea tiene su propia ocupación. Depende de la ciudad, del tamaño del avión, de los días que vuela, de la competencia y de cómo va tu aeropuerto. Lo que cobras por pasajero sigue a esa ocupación.
+- Una ruta nueva empieza en prueba y se hace conocida en unas diez semanas. Antes de firmar ves cuánto llenaría.
+- Si va llena, la aerolínea pide uno o dos días más. Cuando ya vuela a diario, propone una segunda hora. Tú aceptas o dices «Ahora no». Si falta pista o puesto, te lo dice y te lleva a construirlo.
+- Si va muy vacía, avisa con cinco semanas. Después quita un día, o se cierra si solo le quedaba uno.
+- Puedes ayudar a cualquier ruta con un descuento de ocho semanas o con una campaña de publicidad. Antes ves lo que cuesta y cuánto llenaría. Mientras dura la ayuda no quita días.
+- Pantalla nueva: Aeropuerto, Rutas. Lo que espera respuesta sale también en Semana. Cada decisión se puede deshacer hasta que juegas la semana.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35; las que ya tengas de esa entrega se adaptan sin perder ingresos. Las anteriores, «Con tu primer avión» y los desafíos siguen igual.
+
+# Entrega 35 · Una ruta para empezar y una pista de verdad
+
+- Las partidas nuevas «Con el aeropuerto» abren con un solo vuelo al día al gran aeropuerto del país. Eliges entre tres aerolíneas, cada una con su trato.
+- Después llegan propuestas de uno, dos o tres vuelos por semana. Cada contrato dice qué días vuela.
+- Crecer lleva tiempo: unos 30 vuelos por semana a los seis meses, entre 50 y 70 al año y más de 100 a los dos años, si inviertes. Sin obras te quedas en unos 40.
+- Mientras tengas pocos vuelos, el gobierno ayuda a pagar los gastos. La ayuda baja a medida que creces y desaparece hacia los 45 vuelos por semana.
+- La pista necesita 10 minutos entre avión y avión. No deja programar otro vuelo en ese rato: dice quién la ocupa y cuál es la hora libre más cercana. Al arrastrar un vuelo, encaja solo si hay hueco a menos de veinte minutos.
+- Seis mejoras quitan un minuto cada una: las dos cabeceras, las salidas rápidas, los apartaderos, las luces de aterrizaje guiado y una investigación. Con la segunda pista caben el doble de aviones.
+- En Horarios, una marca roja enseña cuándo está ocupada la pista. En Aeropuerto, Uso de la pista, ves cada día en cuadros de diez minutos.
+- Un aeropuerto pequeño ya no reparte slots. Hay tres niveles, y solo en el tercero, con la pista casi llena muchas horas, puedes subastarlos.
+- Los aeropuertos en venta llegan con sus vuelos repartidos por la semana y cuestan algo menos, porque ganan menos.
+
+Todo esto es solo para partidas nuevas «Con el aeropuerto». Las que ya tengas, «Con tu primer avión» y los desafíos siguen igual; lo único nuevo en ellas es ver las horas ocupadas.
+
 # Entrega 34 · Formas especiales y vender varios a la vez
 
 - Tres aeropuertos más en Aeropuerto, En venta, con formas que no se parecen a las demás. Con ellos ya son doce.

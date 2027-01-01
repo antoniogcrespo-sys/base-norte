@@ -104,6 +104,9 @@
     D.BASE = Object.assign({}, B, { id, nombre: X.nombre, lat: X.lat, lon: X.lon, pista: B.pista + metros });
     if (nueva) { for (const f of D.alSituar) f(); for (const f of D.alSumar) f(); }
   };
+  // Las partidas de crecimiento lento juegan con las seis alianzas mundiales. anclas: aeropuertos de las socias que ya tenían acuerdo antes de la entrega 38
+  let orden = ''; D.mundial = false; D.anclas = null;
+  D.conAlianzas = (si, anclas) => { const k = si ? JSON.stringify(anclas || 0) : ''; if (k === orden) return; orden = k; D.mundial = si; D.anclas = anclas || null; for (const f of D.alSituar) f(); };
   D.situar('SDR');
   raiz.DATOS = D;
   if (typeof module !== 'undefined') module.exports = D;
