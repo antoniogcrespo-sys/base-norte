@@ -1,3 +1,15 @@
+# Entrega 41 · Convertirte en hub
+
+- Pantalla nueva: Aeropuerto, Hub. Una alianza puede elegir tu aeropuerto como base. Te dice qué pide y qué te falta: ser aeropuerto internacional, 45 vuelos por semana, 5 puestos con puerta, un avión cada 9 minutos, 58 de satisfacción y pocos retrasos.
+- Cuando lo cumples, hasta tres alianzas te hacen una oferta. Cada una paga distinto y exige distinto. Ves ciudades, horarios, viajeros y dinero antes de elegir, y puedes deshacerlo.
+- Oleadas: sus aviones llegan casi a la vez, los viajeros cambian de avión y todos vuelven a salir. Cobras por cada vuelo, por cada viajero que enlaza y por lo que gasta mientras espera.
+- Los viajeros que enlazan andan de verdad por la terminal, de una puerta a otra. Llevan un círculo del color de la alianza.
+- Si todo va bien durante cuatro semanas, la alianza quiere crecer y eliges cómo: volar todos los días, otra ciudad u otra oleada. Si algo la frena, te dice qué y cómo arreglarlo.
+- Es voluntario y no castiga: si algo va mal, solo deja de crecer. Puedes dejar de ser su base sin pagar, y sus vuelos se quedan como rutas normales.
+- Si tu aerolínea está en la misma alianza, las oleadas también enlazan con tus vuelos.
+
+Solo para partidas «Con el aeropuerto» empezadas desde la entrega 35. Las demás siguen igual.
+
 # Entrega 40 · Categorías y embarque internacional
 
 - Pantalla nueva: Aeropuerto, Categoría. Hay cuatro escalones: local, nacional, internacional y gran aeropuerto. Ves qué te falta para el siguiente y un botón para conseguirlo.

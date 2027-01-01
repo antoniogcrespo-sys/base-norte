@@ -1,4 +1,4 @@
-# Base Norte · Entrega 40
+# Base Norte · Entrega 41
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
 
@@ -14,6 +14,7 @@ Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avi�
 - **Tipos de aerolínea:** regional, bajo coste, tradicional, bandera extranjera y largo radio. En Rutas ves qué falta para atraer a cada una. Si dos quieren la misma ruta, eliges: que compitan o dar la exclusiva a la que ya estaba.
 - **Categoría:** en Aeropuerto, Categoría, ves en qué escalón estás, qué falta para el siguiente y qué ganas al subir.
 - **Embarque internacional:** en la misma pantalla puedes separar unas puertas con un cristal y pasaportes. Ahí se gasta más, si hay tiendas dentro. Los vuelos dentro del espacio Schengen cuentan como nacionales.
+- **Hub:** en Aeropuerto, Hub, ves qué pide una alianza para hacer de tu aeropuerto su base. Sus vuelos llegan en oleadas y los viajeros cambian de avión en tu terminal. Cobras por cada uno.
 - **Cambios de hora:** con la pista cargada, pide a una aerolínea otra hora en Slots o en su ruta. Cerca es gratis; lejos, paga algo menos.
 - **Slots:** solo se reparten cuando la pista está casi llena muchas horas. Hasta entonces, cada aerolínea vuela a la hora que quiere.
 - En Semana están las propuestas, lo que les falta a otras para venir y las subvenciones. Lo mismo, con la confianza de cada aerolínea, en Aeropuerto, Aerolíneas.
@@ -150,6 +151,7 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `operaciones.js`: slots, subastas y estadísticas, sin pantalla.
 - `cias.js`: tipos de aerolínea y compañías con casa en otra ciudad.
 - `mundiales.js`: las seis alianzas mundiales, sus compañías y su ventaja.
+- `hub.js` y `hubvista.js`: candidatura a hub, ofertas de las alianzas, oleadas, enlaces entre compañías y su pantalla.
 - `categorias.js`, `internacional.js` y `escalon.js`: escalones del aeropuerto, embarque separado, y su pantalla junto con los cambios de hora.
 - `rutas.js` y `misrutas.js`: ocupación, crecimiento y ayudas de cada ruta, y su pantalla.
 - `control.js`: pantallas de Slots y Estadísticas.
@@ -183,6 +185,7 @@ Para ejecutar todas las comprobaciones desde la carpeta del juego usa `node --te
 - `node --test pruebas/mundiales.test.js`
 - `node --test pruebas/codigo.test.js`
 - `node --test pruebas/categorias.test.js`
+- `node --test pruebas/hub.test.js`
 - `node --test pruebas/partidas.test.js`
 - `node --test pruebas/colas.test.js`
 - `node --test pruebas/fronteras.test.js`

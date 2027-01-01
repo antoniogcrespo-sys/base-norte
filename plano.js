@@ -586,6 +586,7 @@ window.Plano = (function () {
         x.strokeStyle='#ac2554';x.stroke();
       }
       const paso=anda?z.paso:0;
+      if(p.c===2){x.globalAlpha=.42;C(z.x,z.y,.58,S.eco&&S.eco.hub?Mundiales.ALIANZAS[S.eco.hub.ali].color:'#1f5f8b');x.globalAlpha=1}
       Personas.dibujar(x,p,r,z.x,z.y,giro,tam,v.z,paso,act,k,z.maleta,frac);
       if(p.ayuda&&act==='anda'&&v.z>19)persona(z.x-.58*Math.sin(giro),z.y+.58*Math.cos(giro),giro,'#009b83',PIEL[0],PELO[2],paso,.87);
       if(opciones.burbujas&&v.z>13&&(elegido||p.e==='per'||p.h<40||(p.id*17+Math.floor(t/2))%13===0)){

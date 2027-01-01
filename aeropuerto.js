@@ -537,12 +537,13 @@
     PX.repartir(A.gente,A.gente.length-v.pax,v.pax,(v.pid||v.id)+Math.floor(v.dep/DIA),true,D.DESTINOS[v.dest]?.neg);
     return v;
   }
-  function anularVuelo(s, v) { eq('anula')(s, v); s.semana.perdCon += s.apt.gente.filter(p => p.v === v.id && p.c).length; s.apt.gente = s.apt.gente.filter(p => p.v !== v.id); s.apt.vuelos = s.apt.vuelos.filter(q => q !== v); }
-  // cx: viajeros en conexión, [{ v: vuelo que toman después, n }]
+  function anularVuelo(s, v) { eq('anula')(s, v); for (const p of s.apt.gente) if (p.v === v.id && p.c) pierde(s, p); s.apt.gente = s.apt.gente.filter(p => p.v !== v.id); s.apt.vuelos = s.apt.vuelos.filter(q => q !== v); }
+  // cx: viajeros en conexión, [{ v: vuelo que toman después, n, h: enlazan entre dos vuelos de la alianza que tiene aquí su base }]. En la terminal llevan c: 1, o 2 si son de esos
+  const pierde = (s, p) => { if (p.c === 2) eq('hub')(s, 0, 1); else s.semana.perdCon++; };
   function llegan(s, az, n, puesto, cx, origen) { const A = s.apt, i0 = A.gente.length; llegan0(s, az, n, puesto, cx, origen); if (A.gente.length > i0) eq('llegan')(s, A.gente.slice(i0), puesto); }
-  function llegan0(s, az, n, puesto, cx = [], origen='') { const A = s.apt, d = der(A), P = d.puestos.find(q => q.id === puesto), nx = cx.reduce((k, x) => k + x.n, 0); s.semana.est.lle += n; A.hoyP = (A.hoyP || 0) + n; s.semana.est.cx += nx; if (!P || P.puerta == null) { fuera(s, { h: 30 }, n + nx); if (nx) { s.semana.perdCon += nx; for (const x of cx) { const v = A.vuelos.find(q => q.id === x.v); if (v) v.pax -= x.n; } } return; } const bus = P.viaje, anda = bus && d.cocheras ? 0 : P.dist / PASO; for (let i = 0; i < n; i++) A.gente.push({ id: A.nid++, v: 0, d: 'L', e: 'baj', t0: s.t + bus + i * .1, t1: s.t + bus + i * .1 + 1 + anda, h: bus ? (d.cocheras ? 68 : 62) + (P.asfalto >= .9 ? 2 : 0) : P.modo === 'pasarela' ? 76 : 70, b: az() < .5 ? 1 : 0, f: 10, origen, o: P.puerta, u: puesto, x: 0, y: 0 });
+  function llegan0(s, az, n, puesto, cx = [], origen='') { const A = s.apt, d = der(A), P = d.puestos.find(q => q.id === puesto), nx = cx.reduce((k, x) => k + x.n, 0); s.semana.est.lle += n; A.hoyP = (A.hoyP || 0) + n; s.semana.est.cx += nx; if (!P || P.puerta == null) { fuera(s, { h: 30 }, n + nx); if (nx) { for (const x of cx) { if (x.h) eq('hub')(s, 0, x.n); else s.semana.perdCon += x.n; const v = A.vuelos.find(q => q.id === x.v); if (v) v.pax -= x.n; } } return; } const bus = P.viaje, anda = bus && d.cocheras ? 0 : P.dist / PASO; for (let i = 0; i < n; i++) A.gente.push({ id: A.nid++, v: 0, d: 'L', e: 'baj', t0: s.t + bus + i * .1, t1: s.t + bus + i * .1 + 1 + anda, h: bus ? (d.cocheras ? 68 : 62) + (P.asfalto >= .9 ? 2 : 0) : P.modo === 'pasarela' ? 76 : 70, b: az() < .5 ? 1 : 0, f: 10, origen, o: P.puerta, u: puesto, x: 0, y: 0 });
     PX.repartir(A.gente,A.gente.length-n,n,A.nid,false);
-    let i = n; for (const x of cx) for (let j = 0; j < x.n; j++, i++) { const q = []; if (az() < .4) q.push('aseos'); for (const k of ['restaurante', 'cafeteria', 'tienda', 'maquina']) if (az() < TIPOS[k].gana && d.L(k).length) q.push(k); A.gente.push({ id: A.nid++, c: 1, v: x.v, d: 'S', e: 'baj', t0: s.t + bus + i * .1, t1: s.t + bus + i * .1 + 1 + anda, h: bus && !d.cocheras ? 60 : 68, b: 0, f: 2, q, o: P.puerta, u: puesto, x: 0, y: 0 }); } }
+    let i = n; for (const x of cx) for (let j = 0, va = x.h && A.vuelos.find(z => z.id === x.v), prisa = va && va.dep - s.t < 50; j < x.n; j++, i++) { const q = []; if (!prisa) { if (az() < .4) q.push('aseos'); for (const k of ['restaurante', 'cafeteria', 'tienda', 'maquina']) if (az() < TIPOS[k].gana && d.L(k).length) q.push(k); } A.gente.push({ id: A.nid++, c: x.h ? 2 : 1, v: x.v, d: 'S', e: 'baj', t0: s.t + bus + i * .1, t1: s.t + bus + i * .1 + 1 + anda, h: bus && !d.cocheras ? 60 : 68, b: 0, f: 2, q, o: P.puerta, u: puesto, x: 0, y: 0 }); } }
   // Quien suele necesitar ayuda para moverse por la terminal
   const conAyuda = p => { const k = PX.tipo(p); return k === 'silla' || k === 'mayor'; };
   const fuera = (s, p, n = 1) => { if (p.id && conAyuda(p)) { const a = s.semana.ayu = s.semana.ayu || [0, 0]; a[0]++; a[1] += cl(p.h, 0, 100); } s.semana.satS += cl(p.h, 0, 100) * n; s.semana.satN += n; };
@@ -655,7 +656,7 @@
         if(tren)PX.gasto(p,TREN);
         if(f===f0)p.acceso=m.id;
         situa(p, f); sigue(p); if (f === f0) { cruza(p, m); if (d.L('salida').length) p.h += 1; } }
-      else if (p.e === 'baj') { const f = I && frente(A, p.o, 3) || frente(A, p.o, 2); if (!f) { fuera(s, p); if (p.c) s.semana.perdCon++; p.e = 'x'; borra = true; continue; } PX.marca(p,'puerta',t);situa(p, f); sigue(p); }
+      else if (p.e === 'baj') { const f = I && frente(A, p.o, 3) || frente(A, p.o, 2); if (!f) { fuera(s, p); if (p.c) pierde(s, p); p.e = 'x'; borra = true; continue; } PX.marca(p,'puerta',t);situa(p, f); sigue(p); }
       else if (p.e === 'per'||p.e==='reune') sigue(p);
       else if (p.e === 'and') {
         const m = d.ids.get(p.o); if (!m) { sigue(p); continue; } if (campo(A, m.id, p.m,p.asc)[ix(p.x, p.y, p.n)] < 0) { sigue(p); continue; } situa(p, camino(A, m.id, p.m, p.x, p.y, p.n,p.asc).pop());
@@ -716,7 +717,7 @@
     if (borra) A.gente = G.filter(p => p.e !== 'x');
   }
   // Cierra el embarque: quien no ha llegado pierde el vuelo
-  function cerrarVuelo(s, v) { const A = s.apt; let n = 0; eq('cierra')(s, v); A.gente = A.gente.filter(p => { if (p.v !== v.id || p.e === 'bor') return true; if (p.c) s.semana.perdCon++; else n++; fuera(s, { h: 5 }); return false; }); v.perd = n; A.vuelos = A.vuelos.filter(q => q !== v); return n; }
+  function cerrarVuelo(s, v) { const A = s.apt; let n = 0; eq('cierra')(s, v); A.gente = A.gente.filter(p => { if (p.v !== v.id || p.e === 'bor') return true; if (p.c) pierde(s, p); else n++; fuera(s, { h: 5 }); return false; }); v.perd = n; A.vuelos = A.vuelos.filter(q => q !== v); return n; }
   const completo = v => v.emb >= v.pax;
 
   // ---------- Plataforma ----------

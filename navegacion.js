@@ -3,7 +3,7 @@ window.Navegacion = (() => {
   const grupos = {
     Semana:['semana','cambios','estadisticas'],
     Red:['mapa','horarios','vuelos','conexiones'],
-    Aeropuerto:['aeropuerto','rutas','categoria','slots','venta'],
+    Aeropuerto:['aeropuerto','rutas','categoria','hub','slots','venta'],
     Flota:['flota','abordo','investigacion'],
     Compañía:['compania','alianzas','rivales','acciones']
   };
@@ -21,7 +21,7 @@ window.Navegacion = (() => {
     for(const e of area.querySelectorAll('[data-a=area]'))e.setAttribute('aria-pressed',e.dataset.v===grupo);
     for(const e of secciones) {
       const k=e.dataset.v;
-      e.hidden=!grupos[grupo].includes(k)||(!s.ron&&k==='semana')||((k==='rutas'||k==='categoria')&&!MisRutas.on(s));
+      e.hidden=!grupos[grupo].includes(k)||(!s.ron&&k==='semana')||((k==='rutas'||k==='categoria'||k==='hub')&&!MisRutas.on(s));
       e.textContent=k==='semana'?'Informe':k==='aeropuerto'?'Terminal':k==='compania'?'Cuentas':k==='flota'?'Aviones':nombres[k];
     }
     const pref=document.getElementById('prefBN');

@@ -111,7 +111,7 @@ window.Viajero=(()=>{
     const n=sel.gr?A.gente.filter(q=>q.gr===sel.gr&&q.id!==id&&q.e!=='fut'): [];
     const acompanantes=n.length?n.slice(0,4).map(q=>U.btn('cambiar25',q.id,PX.identidad(q).nombre.split(' ')[0],'txt')).join(''):'';
     const bolsa=z.b?z.d==='L'?(z.recogida?'Maleta recogida':'Espera equipaje'):z.f>0?'Maleta facturada':'Con maleta':'Equipaje de mano';
-    const datos=`<div class="p25linea"><b>${v?'A ':'Desde '}${U.esc(sel.ciudad)}</b>${v?U.hora(v.dep%1440):''}</div>
+    const datos=`<div class="p25linea"><b>${v?'A ':'Desde '}${U.esc(sel.ciudad)}</b>${v?U.hora(v.dep%1440):''}${p.c?' · Viene de otro vuelo':''}</div>
       <p>${estado}${z.ayuda?' · Con asistencia':''}</p>
       <div class="p25linea"><span>${bolsa}</span><b>${(z.gasto||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'})}</b></div>
       <div class="p25linea">Satisfacción <meter max="100" value="${z.h}"></meter> ${Math.round(Math.max(0,Math.min(100,z.h)))}/100</div>

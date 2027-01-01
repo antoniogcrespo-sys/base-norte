@@ -274,7 +274,7 @@
     }
     function semana(s, w) {
       const e = s.eco; if (e.fase === 'elige') return; if (w.visitas && !w.vuelos) s.rep = cl(s.rep + (cl(92 * (1 - w.visTarde / w.visitas) - 12 + .35 * (s.sat - 55), 10, 95) - s.rep) * .12, 5, 98);
-      animo(s); reaccion(s); renueva(s); H.rut().semana(s); H.ven().semana(s); H.par().limpia(s); const n = propuestas(s), k = sem(s); if (n) H.aviso(s, n === 1 ? 'Ha llegado una propuesta nueva de una aerolínea.' : `Han llegado ${n} propuestas nuevas de aerolíneas.`, 'info'); if (k % 6 === 0 && k <= 60) ofrece(s);
+      animo(s); reaccion(s); renueva(s); H.rut().semana(s); H.hub().semana(s, w); H.ven().semana(s); H.par().limpia(s); const n = propuestas(s), k = sem(s); if (n) H.aviso(s, n === 1 ? 'Ha llegado una propuesta nueva de una aerolínea.' : `Han llegado ${n} propuestas nuevas de aerolíneas.`, 'info'); if (k % 6 === 0 && k <= 60) ofrece(s);
     }
 
     // ---------- La licencia y la aerolínea propia ----------
@@ -293,7 +293,7 @@
     function tiron(s) { const H4 = s.historial.slice(-4), n = !H4.length && s.eco.gente0 ? s.eco.gente0 : H4.length ? H4.reduce((a, w) => a + gentio(w), 0) / H4.length : 0; return cl(.35 + .42 * n / tam(s).ref, .35, .98); }
 
     const f = Number.isFinite;
-    const valido = e => !!e && typeof e === 'object' && H.cat().valido(e) && ['elige', 'tierra', 'aire'].includes(e.fase) && f(e.aire) && [e.cand, e.subs, e.subOf, e.falta, e.hechos].every(Array.isArray) && !!e.cias && Object.values(e.cias).every(z => z && f(z.fe)) && e.subs.every(x => x && PROG[x.k] && [x.paga, x.quedan, x.espera, x.total].every(f)) && e.subOf.every(k => PROG[k]) && e.falta.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && falta[q.pega] && f(q.pref) && f(q.k)) && H.par().valido(e.alq) && H.ven().valido(e.ven) && e.cand.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && f(q.k));
+    const valido = e => !!e && typeof e === 'object' && H.cat().valido(e) && H.hub().valido(e) && ['elige', 'tierra', 'aire'].includes(e.fase) && f(e.aire) && [e.cand, e.subs, e.subOf, e.falta, e.hechos].every(Array.isArray) && !!e.cias && Object.values(e.cias).every(z => z && f(z.fe)) && e.subs.every(x => x && PROG[x.k] && [x.paga, x.quedan, x.espera, x.total].every(f)) && e.subOf.every(k => PROG[k]) && e.falta.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && falta[q.pega] && f(q.pref) && f(q.k)) && H.par().valido(e.alq) && H.ven().valido(e.ven) && e.cand.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && f(q.k));
     return { tipo, TIPOS: CI.TIPOS, quienes, nace: (s, c) => H.rut().nace(s, c), segunda, horaLibre: hora, on, tierra, aire, pasar, nueva, previa, elegir, aqui, conocida, mercado, presion, entras, cesion, ceder, propuestas, pendientes, PROG, pagaSub, lento, servicio, PRIMERA, pedirSub, dejarSub, cobraSubs, cierra, semana, meta, licencia, crea, tiron, gentio, fe, alta, oferta, ofrece, paga: a => CARACTER[a].paga * NORMAL * (D.BASE.paga || 1), valido, CARACTER, TRATO, TASA, MINIMO, MAX_SUB };
   }
   const E = { crear, PAGO: 1.5, SUBE: 1 }; raiz.Concesion = E; if (typeof module !== 'undefined') module.exports = E;

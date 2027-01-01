@@ -30,7 +30,8 @@
       const suya = H.vuelos && d && H.vuelos(s, d).length ? .8 : 1; return dem * 7 * tiron(s) * (c.g || gusto(s, c.ciudad) * g) * (o.mat || c.mat || .6) * (1 + (c.fama || 0)) * k * suya * mios / T * (otros.length ? 1.2 : 1) * (ajenos && (guerra(s, c) || otros.some(x => guerra(s, x))) ? 1.1 : 1);
     }
     const llena = x => cl(.97 * (1 - Math.exp(-1.8 * x)), .15, .96);
-    const prevista = (s, c, o = {}) => llena(buscan(s, c, o) / (P.nd({ dias: o.dias || c.dias }) * PL(c)));
+    // Los vuelos de una oleada guardan un tercio del avión para quien enlaza
+    const prevista = (s, c, o = {}) => Math.min(c.hub ? .66 : 1, llena(buscan(s, c, o) / (P.nd({ dias: o.dias || c.dias }) * PL(c))));
     // Lo que llenaría una propuesta cuando la gente ya la conozca
     const previa = (s, q) => prevista(s, q, { mat: 1 });
     function nace(s, c) { if (!on(s) || !propia(c) || c.mat) return; const ya = s.apt.contratos.some(x => x !== c && x.ciudad === c.ciudad && x.mat > .7); c.mat = ya ? .85 : s.apt.contratos.length < 2 ? .9 : .6; c.nac = c.cam = sem(s); c.oc = +prevista(s, c).toFixed(3); c.H = []; for (const x of s.apt.contratos) if (x !== c && propia(x) && x.ciudad === c.ciudad && x.aer !== c.aer) { c.duelo = sem(s) + 2; const z = s.eco.cias[x.aer]; if (z) z.fe = Math.max(0, z.fe - 5 * H.aguante(x.aer)); } }
@@ -133,7 +134,7 @@
       }
       // Las que van vacías quitan un día, o se cierran si solo les queda uno. Antes avisan con cinco semanas
       for (const c of lista(s)) {
-        if (!c.mat || hoy - c.nac < PRUEBA || hoy - c.cam < CALMA) continue;
+        if (!c.mat || c.hub || hoy - c.nac < PRUEBA || hoy - c.cam < CALMA) continue;
         if (c.oc >= FLOJA + .02) { if (c.ojo) { delete c.ojo; H.aviso(s, `${txt(c)}: ya va mejor y no quitará días.`, 'bien'); } continue; }
         if (c.ay) continue; if (!c.ojo) { if (c.oc < FLOJA) { c.ojo = hoy; delete c.pide; H.aviso(s, `${txt(c)}: solo llena el ${Math.round(c.oc * 100)} % de los asientos. Si no mejora en ${aviso(c)} semanas, ${P.nd(c) < 2 ? 'dejará de volar' : 'quitará un día'}. Puedes ayudarla en Rutas.`, 'mal', true); } continue; }
         if (hoy - c.ojo < aviso(c)) continue; delete c.ojo; c.cam = hoy;
@@ -141,7 +142,7 @@
         const L = c.dias || [0, 1, 2, 3, 4, 5, 6], q = L.slice().sort((a, b) => aire(L.filter(x => x !== b)) - aire(L.filter(x => x !== a)) || a % 6 - b % 6)[0]; c.dias = L.filter(x => x !== q); H.aviso(s, `${txt(c)}: quita un día por falta de viajeros. Ahora vuela ${P.txtDias(c)}.`, 'mal', true);
       }
       // Las que van llenas piden más días y, cuando ya vuelan a diario, una segunda hora
-      const buenas = lista(s).filter(c => c.mat && !c.pide && !c.ay && !c.ojo && c.oc >= LLENA && hoy - c.cam >= ESPERA && H.fe(s, c.aer) >= 45).sort((a, b) => b.oc - a.oc);
+      const buenas = lista(s).filter(c => c.mat && !c.hub && !c.pide && !c.ay && !c.ojo && c.oc >= LLENA && hoy - c.cam >= ESPERA && H.fe(s, c.aer) >= 45).sort((a, b) => b.oc - a.oc);
       for (const c of buenas) {
         if (piden >= MAX_PIDE) break; if (H.azar(s) > .3) continue;
         if (c.dias) { const n = [2, 1].find(n => n + c.dias.length <= 7 && (n < 2 || c.dias.length < 3) && prevista(s, c, { dias: Array.from({ length: c.dias.length + n }, (_, i) => i) }) >= .68); if (!n) continue; c.pide = { n, cad: hoy + 6 }; piden++; const k = c.dias.length + n; H.aviso(s, `${txt(c)}: va llena y quiere volar ${k === 7 ? 'todos los días' : `${k} días por semana`}, en vez de ${c.dias.length}.`, 'bien'); }
@@ -150,7 +151,7 @@
       for (const c of lista(s)) if (c.pide && hoy >= c.pide.cad) { delete c.pide; c.cam = hoy; }
       e.rs = hoy;
     }
-    const estado = (s, c) => c.ojo ? 'peligro' : c.pide ? 'pide' : sem(s) - (c.nac || 0) < PRUEBA ? 'prueba' : c.oc >= LLENA ? 'llena' : c.oc < .6 ? 'floja' : 'bien';
+    const estado = (s, c) => c.hub ? 'bien' : c.ojo ? 'peligro' : c.pide ? 'pide' : sem(s) - (c.nac || 0) < PRUEBA ? 'prueba' : c.oc >= LLENA ? 'llena' : c.oc < .6 ? 'floja' : 'bien';
     const queda = (s, c) => c.ojo ? Math.max(1, aviso(c) - (sem(s) - c.ojo)) : 0;
     return { horas, mover, cargados, movidos, duelo, exclusiva, puedeExcl, extraExcl, rivales, guerra, EXCLUSIVA, on, lista, semana, nace, previa, prevista, buscan, tiron, peticion, ampliar, rechazar, opciones, ayudar, deshacer, reciente, estado, queda, AYUDAS, LLENA, FLOJA };
   }

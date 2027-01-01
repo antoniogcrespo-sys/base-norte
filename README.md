@@ -30,6 +30,7 @@ Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), desc
 - Crecer poco a poco: de una ruta diaria dentro del país a un gran aeropuerto, con cinco tipos de aerolínea, rutas que piden más días y horarios según lo que aguanta la pista.
 - Separar el embarque internacional con pasaportes y pedir a las aerolíneas que cambien de hora.
 - Entrar en una de seis alianzas mundiales y elegir en qué rutas pones tu código.
+- Convertir tu aeropuerto en la base de una alianza: los vuelos llegan en oleadas y los viajeros cambian de avión en tu terminal.
 - Vender tu aeropuerto y mudarte a otro de los doce en venta, inspirados en aeropuertos reales y cada uno con sus problemas: desde La Gomera hasta uno redondo, uno hexagonal y uno en estrella.
 
 ## Colaborar
