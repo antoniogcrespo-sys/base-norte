@@ -1,3 +1,14 @@
+# Entrega 29 · Pasaportes y filas en las puertas
+
+- Filas también en la zona de embarque: delante de cada puerta y de las cabinas de pasaportes. Se dibujan como las demás o se ponen todas de una vez en Aeropuerto, Colas.
+- La gente espera sentada y se pone en la fila unos 25 minutos antes de salir. Con fila se embarca un 15 % más deprisa.
+- Embarque prioritario opcional en cada puerta: quien lo paga, 6 €, sube antes, y el resto sale algo menos contento.
+- Objeto nuevo, Control de pasaportes, en Construir, Facturar y embarcar. Lo usa quien sale o llega de un país al otro lado de una frontera. Dentro del espacio Schengen no se enseña.
+- Cada viajero que pasa deja 2 €. El juego dice cuántas personas pasarían, cuántas cabinas hacen falta y cuándo se paga. Sin él, todo sigue como siempre.
+- Nadie pierde un vuelo por el pasaporte: quien va justo sigue hacia su puerta.
+
+Las partidas guardadas siguen valiendo.
+
 # Entrega 28 · Desafíos con estrellas
 
 - Seis partidas cortas, de 10 a 20 semanas, que empiezan con un problema: El aeropuerto en ruinas, Siempre tarde, Verano a tope, Un negocio en tierra, Salvar la compañía y Puente en el Atlántico.

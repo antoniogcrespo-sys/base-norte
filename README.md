@@ -25,6 +25,7 @@ Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), desc
 - Investigar mejoras, pactar alianzas y comprar acciones de otras compañías.
 - Jugar la campaña (Santander, Valencia y León) o empezar en casi cualquier aeropuerto del mundo.
 - Probar seis desafíos cortos, con plazo y hasta tres estrellas cada uno.
+- Ordenar las filas de embarque y poner control de pasaportes para los vuelos que cruzan una frontera.
 
 ## Colaborar
 

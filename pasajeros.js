@@ -75,6 +75,7 @@
     if(p.e==='esp'&&!p.asiento)return ['💤','Me vendría bien un asiento libre.'];
     if(p.e==='esp'&&k==='mayor')return ['💤','Aquí puedo descansar antes de salir.'];
     if(p.e==='esp'&&p.gr)return ['😊','Ya estamos en la puerta.'];
+    if(m==='pasaporte')return ['🛂','Llevo el pasaporte en la mano.'];
     if(m==='cinta')return ['🧳','A ver si sale mi maleta.'];
     if(m==='aseos')return ['WC','Busco los aseos.'];
     if(m==='cafeteria'||m==='restaurante')return ['☕','Me da tiempo a tomar algo.'];
@@ -95,7 +96,7 @@
     if(p.e==='per'||p.pa&&t<p.t0+p.pa)return 'mira';
     if(mov)return v&&v.dep-t<17?'corre':'anda';
     if(p.e==='reune')return 'charla';
-    if(p.e==='srv')return ({quiosco:'facturacion',cafeteria:'cafe',restaurante:'cafe',tienda:'pago',libre:'pago',maquina:'pago'})[m]||m;
+    if(p.e==='srv')return ({quiosco:'facturacion',pasaporte:'tarjeta',cafeteria:'cafe',restaurante:'cafe',tienda:'pago',libre:'pago',maquina:'pago'})[m]||m;
     if(p.e==='esp'){
       if(v?.abierto)return 'tarjeta';
       if(sentado)return ['movil','sueno','libro','sentado','movil'][(p.id+Math.floor(t/6))%5];

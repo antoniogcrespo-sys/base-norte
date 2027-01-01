@@ -62,7 +62,7 @@
     }
     // ---------- Filas que sobran ----------
     // No llevan a nadie o, en una semana entera, no juntaron más gente que puestos hay
-    function sobran(A) { return P.calc(A).filas.map(q => ({ id: q.f.id, f: q.f, motivo: !q.serv.length ? 'No lleva a ningún mostrador ni control.' : q.f.pico0 != null && q.f.pico0 <= q.serv.length ? 'La semana pasada casi nadie tuvo que esperar en ella.' : '' })).filter(q => q.motivo); }
+    function sobran(A) { return P.calc(A).filas.map(q => ({ id: q.f.id, f: q.f, motivo: !q.serv.length ? P.zonaFila(q.f.tipo) === 2 ? 'No lleva a ninguna puerta ni control de pasaportes.' : 'No lleva a ningún mostrador ni control.' : q.f.pico0 != null && q.f.pico0 <= q.serv.length ? 'La semana pasada casi nadie tuvo que esperar en ella.' : '' })).filter(q => q.motivo); }
     // ---------- Locales ----------
     const limpia = L => { for (const k in L) if (!L[k]) delete L[k]; return Object.keys(L).length ? L : undefined; };
     function pon(m, L) { const q = limpia(Object.assign({}, m.loc, L)); if (q) m.loc = q; else delete m.loc; }

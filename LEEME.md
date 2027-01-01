@@ -1,6 +1,11 @@
-# Base Norte · Entrega 28
+# Base Norte · Entrega 29
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
+
+## Pasaportes y filas en las puertas
+
+- **Filas de embarque:** en Aeropuerto, Colas, «Zona de embarque», pon de una vez las que faltan o dibújalas junto a cada puerta. Cada puerta usa una sola fila. Puedes activar el embarque prioritario.
+- **Control de pasaportes:** en Construir, Facturar y embarcar. Va en la zona de embarque y solo lo usan los vuelos que cruzan una frontera. Es opcional. Antes de construir, el juego calcula cuántas cabinas necesitas y lo que dejarían.
 
 ## Desafíos con estrellas
 
@@ -145,6 +150,7 @@ Para ejecutar todas las comprobaciones desde la carpeta del juego usa `node --te
 - `node --test pruebas/alianzas.test.js`
 - `node --test pruebas/partidas.test.js`
 - `node --test pruebas/colas.test.js`
+- `node --test pruebas/fronteras.test.js`
 - `node --test pruebas/acciones.test.js`
 - `node --test pruebas/rondas.test.js`
 - `node --test pruebas/escena.test.js`

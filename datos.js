@@ -78,6 +78,10 @@
   // Ciudades de otras compañías que no son destinos del juego
   D.CIUDADES = { Vigo: [42.2318, -8.6268], Granada: [37.1887, -3.7774], 'Bogotá': [4.7016, -74.1469], 'Ciudad de México': [19.4363, -99.0721], Miami: [25.7959, -80.287], 'São Paulo': [-23.4356, -46.4731], Doha: [25.2731, 51.6081], Toronto: [43.6777, -79.6248] };
   D.lugar = n => { const a = Object.values(D.AEROPUERTOS).find(x => x.nombre === n), c = D.CIUDADES[n]; return a || (c && { nombre: n, lat: c[0], lon: c[1] }) || D.LIBRE.porNombre(n); };
+  // Viajes que pasan frontera: otro país, salvo dentro del espacio Schengen. x: código o nombre de ciudad
+  const SCHENGEN = new Set('AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH'.split(' ')), OTRAS = { 'Bogotá': 'CO', 'Ciudad de México': 'MX', Miami: 'US', 'São Paulo': 'BR', Doha: 'QA', Toronto: 'CA' }, paises = new Map();
+  D.paisDe = x => { if (typeof x !== 'string' || !x) return null; let p = paises.get(x); if (p !== undefined) return p; const cod = /^[A-Z]{3}$/.test(x) ? x : (/\(([A-Z]{3})\)$/.exec(x) || [])[1] || Object.keys(D.AEROPUERTOS).find(k => D.AEROPUERTOS[k].nombre === x), a = cod ? D.LIBRE.lugar(cod) : D.LIBRE.porNombre(x) || D.LIBRE.todos().find(q => q.nombre === x); p = a ? a.pais : OTRAS[x] || null; paises.set(x, p); return p; };
+  D.frontera = x => { const a = D.paisDe(String(D.BASE.id || '').slice(0, 3)), b = D.paisDe(x); return !!a && !!b && a !== b && !(SCHENGEN.has(a) && SCHENGEN.has(b)); };
   D.km = km; D.KM = {}; D.VERSION = 0; D.alSituar = []; D.alSumar = []; // funciones que se ajustan al cambiar de base
   (raiz.Libre || require('./libre.js')).instala(D);
   // En el juego libre se puede volar a cualquier aeropuerto. Los que no están en la lista se consultan igual, D.DESTINOS[cod], pero no salen al recorrerla
