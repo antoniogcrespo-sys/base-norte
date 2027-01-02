@@ -2,7 +2,7 @@
 (function (raiz) {
   const SEM = 7 * 1440, VEC = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   function crear(D, P, H) {
-    const mal = msg => ({ ok: false, msg }), on = s => !!s.eco && s.eco.v === 2, copia = A => Object.assign({}, A, { objs: A.objs.map(m => Object.assign({}, m)) });
+    const mal = msg => ({ ok: false, msg }), copia = A => Object.assign({}, A, { objs: A.objs.map(m => Object.assign({}, m)) });
     // Salidas de la semana que cruzan una frontera: cuántas, y cuántas puertas piden a la vez
     function demanda(s) {
       const L = [], T = [0, 0, 0, 0], N = [0, 0, 0, 0]; let n = 0, tot = 0; const mete = (ciudad, t, dura, m) => { const k = D.MODELOS[m].tam; tot++; if (!D.frontera(ciudad)) { N[k]++; return; } n++; T[k]++; L.push([t, 1], [t + dura, -1]); };
@@ -55,12 +55,12 @@
       return { ok: true, bien: x.bien, n: n0, vacia: x.vacia, piden: cabN, celdas: x.Z, cab: M, puertas: d.L('puerta').filter(g => P.frente(A, g.id, 3)).length, nuevas, movidas: M.length - nuevas, aseos: L('aseos'), tiendas: ['libre', 'tienda', 'cafeteria', 'restaurante', 'maquina'].reduce((n, k) => n + L(k), 0), coste: x.Z.length * P.INTL.coste + nuevas * P.TIPOS.pasaporte.coste, mant: x.Z.length * P.INTL.mant + nuevas * P.TIPOS.pasaporte.mant };
     }
     function separar(s) {
-      if (!on(s)) return mal('Esto es de las partidas que empiezan con el aeropuerto y crecen poco a poco.'); const q = propon(s), A = s.apt; if (!q.ok) return q; if (s.caja < q.coste) return mal('No tienes dinero suficiente.'); const un = { coste: q.coste, ids: [], mov: [] };
+      const q = propon(s), A = s.apt; if (!q.ok) return q; if (s.caja < q.coste) return mal('No tienes dinero suficiente.'); const un = { coste: q.coste, ids: [], mov: [] };
       H.paga(s, q.coste); A.intl = q.celdas.slice(); for (const c of q.cab) { if (c.id) { const m = A.objs.find(o => o.id === c.id); un.mov.push([m.id, m.x, m.y, m.r || 0, m.n || 0]); m.x = c.x; m.y = c.y; if (c.r) m.r = 1; else delete m.r; if (q.n) m.n = q.n; else delete m.n; } else { un.ids.push(A.nid); A.objs.push(Object.assign({ id: A.nid++, tipo: 'pasaporte', x: c.x, y: c.y, de: s.t, listo: 0 }, c.r ? { r: 1 } : {}, q.n ? { n: q.n } : {})); } } A.rev++; un.rev = A.rev; un.t = s.t; A.unIntl = un; return Object.assign({}, q);
     }
     const reciente = s => !!s.apt.unIntl && s.apt.unIntl.rev === s.apt.rev && s.apt.unIntl.t === s.t;
     function deshacer(s) { const A = s.apt, u = A.unIntl; if (!reciente(s)) return mal('Ya no se puede deshacer: has cambiado otras cosas después.'); delete A.unIntl; delete A.intl; A.objs = A.objs.filter(m => !u.ids.includes(m.id)); for (const [id, x, y, r, n] of u.mov) { const m = A.objs.find(o => o.id === id); if (!m) continue; m.x = x; m.y = y; if (r) m.r = 1; else delete m.r; if (n) m.n = n; else delete m.n; } A.rev++; H.paga(s, -u.coste); return { ok: true }; }
-    return { on, demanda, estado, propon, separar, reciente, deshacer };
+    return { demanda, estado, propon, separar, reciente, deshacer };
   }
   const E = { crear }; if (typeof module === 'object') module.exports = E; else raiz.Internacional = E;
 })(typeof window === 'object' ? window : globalThis);

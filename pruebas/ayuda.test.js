@@ -13,3 +13,7 @@ test('avisa de dónde no llega una silla de ruedas y el ascensor propuesto lo ar
   const R = P.sinRampa(s); A.equal(R.length, 1); A.ok(R[0].pon); si(M.construir(s, 'ascensor', R[0].pon.x, R[0].pon.y, 0, R[0].pon.n)); A.deepEqual(P.sinRampa(s), []);
 });
 test('la previsión dice cuánto sube y se agota al llegar al tope', () => { const s = base(); paso(s, 10080); const q = P.preveAyuda(s, 'asiste'); A.ok(q.pts > 0 && q.eur > 0); pon(s, 'asiste', 1); A.equal(P.preveAyuda(s, 'asiste').pts, 0); });
+test('la zona internacional tiene su sección en Construir y se puede separar en cualquier partida', () => {
+  const s0 = SEC.L.find(x => x.k === 'inter'); A.ok(s0); A.deepEqual(s0.G[0][2], ['intl', 'nointl']); A.equal(SEC.de('pasaporte'), 'inter'); A.equal(SEC.L.flatMap(x => x.G).filter(g => Array.isArray(g[2]) && g[2].includes('intl')).length, 1);
+  const s = M.nueva('Avión', 7, 'SDR'); A.ok(!s.eco); const suelo = s.apt.suelo, i = suelo.indexOf('2'), [x, y] = P.xy(i); A.ok(M.edificar(s, 'intl', x, y, x + 3, y + 2).ok); A.ok(P.calc(s.apt).intl.size > 0); A.ok(M.int.estado(s).hay); A.ok(P.valido(JSON.parse(JSON.stringify(s.apt)))); M.avanzar(s, 3 * 1440);
+});

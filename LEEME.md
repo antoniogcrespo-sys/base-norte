@@ -16,7 +16,7 @@ Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avi�
 - **Tu red:** en Alianzas eliges en qué rutas de tus socias pones tu código y cuáles de las tuyas venden ellas. El mapa enseña lo que gana cada enlace.
 - **Tipos de aerolínea:** regional, bajo coste, tradicional, bandera extranjera y largo radio. En Rutas ves qué falta para atraer a cada una. Si dos quieren la misma ruta, eliges: que compitan o dar la exclusiva a la que ya estaba.
 - **Categoría:** en Aeropuerto, Categoría, ves en qué escalón estás, qué falta para el siguiente y qué ganas al subir.
-- **Embarque internacional:** en la misma pantalla puedes separar unas puertas con un cristal y pasaportes. Ahí se gasta más, si hay tiendas dentro. Los vuelos dentro del espacio Schengen cuentan como nacionales.
+- **Zona internacional:** en Aeropuerto, Construir, Zona internacional, puedes separar unas puertas con un cristal y pasaportes. Ahí se gasta más, si hay tiendas dentro. Los vuelos dentro del espacio Schengen cuentan como nacionales.
 - **Hub:** en Aeropuerto, Hub, ves qué pide una alianza para hacer de tu aeropuerto su base. Sus vuelos llegan en oleadas y los viajeros cambian de avión en tu terminal. Cobras por cada uno.
 - **Cambios de hora:** con la pista cargada, pide a una aerolínea otra hora en Slots o en su ruta. Cerca es gratis; lejos, paga algo menos.
 - **Slots:** solo se reparten cuando la pista está casi llena muchas horas. Hasta entonces, cada aerolínea vuela a la hora que quiere.
@@ -30,7 +30,7 @@ Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avi�
 ## Pasaportes y filas en las puertas
 
 - **Filas de embarque:** en Aeropuerto, Colas, «Zona de embarque», pon de una vez las que faltan o dibújalas junto a cada puerta. Cada puerta usa una sola fila. Puedes activar el embarque prioritario.
-- **Control de pasaportes:** en Construir, Facturar y embarcar. Va en la zona de embarque y solo lo usan los vuelos que cruzan una frontera. Es opcional. Antes de construir, el juego calcula cuántas cabinas necesitas y lo que dejarían.
+- **Control de pasaportes:** en Construir, Zona internacional. Va en la zona de embarque y solo lo usan los vuelos que cruzan una frontera. Es opcional. Antes de construir, el juego calcula cuántas cabinas necesitas y lo que dejarían.
 
 ## Desafíos con estrellas
 

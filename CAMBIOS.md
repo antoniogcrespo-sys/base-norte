@@ -1,3 +1,9 @@
+# Entrega 48.3 · La zona internacional, en todas las partidas
+
+- Construir tiene una sección propia, **Zona internacional**, con la zona, el control de pasaportes y una propuesta ya hecha con su precio.
+- Ahora sale en todas las partidas. Antes solo aparecía en las que crecen poco a poco, y en las demás no había manera de encontrarla.
+- En Categoría queda un botón que lleva a esa sección.
+
 # Entrega 48.2 · La zona internacional, a la vista
 
 - **Zona internacional** está ahora en Construir, Edificio, al lado de «Zona de embarque». Antes estaba en «Facturar y embarcar». El buscador la encuentra y la deja lista para pintar.

@@ -58,7 +58,7 @@ window.Navegacion = (() => {
   // Primero lo que se llama así; después, lo que se llamaba o trata de eso
   function encuentra(t, s, solo) {
     const q = norm(t.trim()), empieza = x => (' ' + norm(x).replace(/[«»·]/g, ' ')).includes(' ' + q), L = []; if (!solo) for (const k of sitio.keys()) { if (k === 'semana' && !s.ron || ['rutas', 'categoria', 'hub'].includes(k) && !MisRutas.on(s) || k === 'alquileres' && !Gestion.on(s)) continue; const n = nombre(k, s), p = empieza(n) ? 3 : empieza(NOMBRES[k] + ' ' + TAMBIEN[k] + ' ' + donde(k, s)) ? 2 : norm(n).includes(q) ? 1 : 0; if (p) L.push({ k, n, p, d: donde(k, s) + (ve(k, s) || k === 'rivales' ? '' : ' · necesita aerolínea propia') }); }
-    if (Motor.int.on(s) && empieza('zona internacional')) L.push({ k: '+intl', n: 'Zona internacional', p: 3.5, d: 'Construir · Edificio' });
+    if (empieza('zona internacional embarque internacional frontera')) L.push({ k: '+intl', n: 'Zona internacional', p: 3.5, d: 'Construir · Zona internacional' });
     for (const [k, T] of Object.entries(Aeropuerto.TIPOS)) if (T.grupo !== 'oculto' && (!T.si || DATOS.BASE[T.si]) && norm(T.nombre).includes(q)) L.push({ k: '+' + k, n: T.nombre, p: empieza(T.nombre) ? 1.5 : .5, d: 'Construir · ' + Secciones.nombre(Secciones.de(k)) });
     return L.sort((a, c) => fav.has(c.k) - fav.has(a.k) || (q ? c.p - a.p : 0));
   }
@@ -71,7 +71,7 @@ window.Navegacion = (() => {
       const q = e.target.closest('button'); if (!q) return;
       if (q.dataset.bnf) { toggle(q.dataset.bnf); mostrar(); U.pintar(); return; }
       const k = q.dataset.bngo; document.getElementById('dlg').close(); if (k[0] !== '+') return U.ir(k);
-      if (k === '+intl') { U.ir('construir'); return ReformaVista.ACC.refZona(); } const tipo = k.slice(1), T = Aeropuerto.TIPOS[tipo]; if (T.lab && !Aeropuerto.mej(U.s().apt)[T.lab]) return Taller.ACC.porlab(tipo);
+      if (k === '+intl') { return Escalon.ACC.interVer(); } const tipo = k.slice(1), T = Aeropuerto.TIPOS[tipo]; if (T.lab && !Aeropuerto.mej(U.s().apt)[T.lab]) return Taller.ACC.porlab(tipo);
       U.ir('construir'); Taller.construye(tipo); U.pintar(); document.getElementById('paero').scrollTop = 0;
     };
     mostrar(); input.focus();

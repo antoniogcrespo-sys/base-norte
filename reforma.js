@@ -50,7 +50,7 @@
     // Lo que ya está pagado y solo espera a que acabe la obra no es lo mismo que lo que falta
     function falta(s) { const L = mira(s), z = acabado(s); if (z !== s) { const F = mira(z); for (const x of L) { const q = F.find(y => y.k === x.k); if (!x.ok && q && q.ok) x.obras = 1; } } const A = s.apt, d = P.calc(z.apt); for (const [k, t] of [['cinta', 'Una cinta de recogida'], ['aseos', 'Aseos']]) L.push({ k, t, ok: d.L(k).length > 0, obra: k, op: 1 });
       // El embarque internacional se vende con lo demás: se recuerda a quien lo tenía o tiene rutas que cruzan una frontera
-      const n = s.eco && s.eco.v === 2 ? A.contratos.filter(c => D.frontera(c.ciudad)).length + Object.keys(s.rutas).filter(D.frontera).length : 0, tenia = A.ref && A.ref.int;
+      const n = A.contratos.filter(c => D.frontera(c.ciudad)).length + Object.keys(s.rutas).filter(D.frontera).length, tenia = A.ref && A.ref.int;
       if (n || tenia) L.push({ k: 'intl', t: 'Zona internacional', ok: d.intl.size > 0 && P.cruces(z.apt).length > 0, op: 1, ayuda: `No hace falta para abrir. ${tenia ? 'La tenías y se vendió con el resto. ' : ''}${n ? `${n === 1 ? 'Una de tus rutas cruza' : `${n} de tus rutas cruzan`} una frontera. ` : ''}${d.intl.size ? 'Ya está pintada: le falta un control de pasaportes que toque el cristal.' : 'Píntala en el embarque, con alguna puerta dentro y un control de pasaportes en el borde.'}` });
       return L; }
     const listo = s => falta(s).every(x => x.ok || x.op);

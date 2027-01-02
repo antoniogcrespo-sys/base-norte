@@ -38,7 +38,7 @@ window.ReformaVista = (() => {
   const panel = s => activa(s) ? '<p>Construye lo que quieras en cualquier sección. Arriba tienes lo que falta para abrir.</p>' : propuesta(s);
 
   const ACC = {
-    refVer: () => { Taller.reforma(); U.ir('construir'); }, refZona: () => { Taller.reset(); Taller.ACC.grupo('edificio'); Taller.ACC.zona('intl'); }, refDibuja: () => { Taller.reset(); Taller.ACC.grupo('edificio'); Taller.ACC.zona('edificio'); },
+    refVer: () => { Taller.reforma(); U.ir('construir'); }, refZona: () => { Taller.reset(); Taller.ACC.grupo('inter'); Taller.ACC.zona('intl'); }, refDibuja: () => { Taller.reset(); Taller.ACC.grupo('edificio'); Taller.ACC.zona('edificio'); },
     refCierra: () => {
       const s = U.s(), v = R.previa(s); if (!v.puede || Terminal.activo()) { U.nota(v.no || 'En un ensayo no se puede.'); return; } if (U.confirma() !== 'reforma') { U.dosPasos('reforma', () => { }); return; }
       U.dosPasos('reforma', () => { if (!sinCopia) { const c = U.punto(); if (!c.ok) { sinCopia = true; U.nota(c.msg); U.pintar(); return; } } sinCopia = false; const r = R.cerrar(s); if (r.ok) Taller.vacia(); U.hecho(r, `Todo vendido por ${U.eur(v.venta)}. El solar es tuyo.`); document.getElementById('paero').scrollTop = 0; });
