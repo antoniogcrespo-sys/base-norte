@@ -21,7 +21,7 @@
     function previa(s) {
       const A = s.apt, obj = A.objs.reduce((n, m) => n + H.valor(s, m.id), 0), e = edificio(A), f = filas(A), venta = obj + e.vale + f, n = P.semanales(A), B = s.bol;
       const no = s.fin ? 'La partida ha terminado.' : s.desafio ? 'En los desafíos no se puede: el tiempo está contado.' : s.eco && s.eco.fase === 'elige' ? 'Elige antes con qué aerolínea abres.' : cerrado(s) ? 'El aeropuerto ya está en obras.' : R(s) ? 'Aún hay aerolíneas esperando sitio de la reforma anterior.' : s.mundo.crisis ? 'Decide antes qué hacer con la crisis.' : B && B.opa ? 'Antes tienes que defender tu compañía: hay un rival intentando quedársela.' : s.caja + venta < hace(s) ? `Con lo que sacarías no te llega para volver a abrir: necesitas tener al menos ${hace(s).toLocaleString('es-ES', { useGrouping: 'always' })} €.` : '';
-      return { puede: !no, no, objetos: A.objs.length, obj, celdas: e.n, edif: e.vale, filas: f, venta, caja: s.caja + venta, minimo: minimo(), parcelas: Object.keys(A.tierra).length, rutas: A.contratos.length, cias: [...new Set(A.contratos.map(c => c.aer))], aviones: s.aviones.length, mias: Object.keys(s.rutas).length, plazo: PLAZOS.find(([k]) => n < k)[1], interes: Math.round(s.prestamo * .09 / 52), alquileres: s.eco ? H.par().lista(s).length : 0 };
+      return { puede: !no, no, objetos: A.objs.length, obj, celdas: e.n, edif: e.vale, filas: f, venta, caja: s.caja + venta, minimo: minimo(), parcelas: Object.keys(A.tierra).length, rutas: A.contratos.length, cias: [...new Set(A.contratos.map(c => c.aer))], aviones: s.aviones.length, mias: Object.keys(s.rutas).length, plazo: PLAZOS.find(([k]) => n < k)[1], interes: Math.round(s.prestamo * .09 / 52), int: P.calc(A).intl.size > 0, alquileres: s.eco ? H.par().lista(s).length : 0 };
     }
 
     // ---------- Cerrar ----------
@@ -30,7 +30,7 @@
       A.gente = []; A.visitas = []; for (const x of A.vuelos.slice()) P.anularVuelo(s, x); A.vuelos = [];
       // Los aviones propios que están en el aire acaban su viaje en otro aeropuerto. Los demás se ceden mientras dura la obra
       for (const a of s.aviones) { if (a.vuelo && !['rodOut', 'ida', 'escala', 'vuelta'].includes(a.vuelo.fase)) a.vuelo = null; if (a.vuelo) delete a.vuelo.cx; a.puesto = 0; a.serv = null; }
-      A.ref = { t0: s.t, lim: v.rutas ? s.t + v.plazo * SEM : 0, n: v.rutas, venta: v.venta }; if (e && v.alquileres) { A.ref.alq = H.par().lista(s).map(q => ({ k: q.k, aer: q.aer, niv: q.niv })); e.alq = []; }
+      A.ref = { t0: s.t, lim: v.rutas ? s.t + v.plazo * SEM : 0, n: v.rutas, venta: v.venta }; if (v.int) A.ref.int = 1; if (e && v.alquileres) { A.ref.alq = H.par().lista(s).map(q => ({ k: q.k, aer: q.aer, niv: q.niv })); e.alq = []; }
       for (const c of A.contratos) { c.par = sem(s); c.desde = P.NUNCA; }
       H.paga(s, -v.venta, 'Venta de todo el aeropuerto'); A.objs = []; A.obras = []; A.filas = []; A.suelo = '0'.repeat(P.GN); A.alto = ['', '', '']; for (const k of ['acab', 'duty', 'intl', 'res', 'rep', 'usoSat', 'huelga']) delete A[k]; A.coches = 0; A.limpio = 100;
       if (A.mal) { A.mal.b = []; A.mal.tar = []; A.mal.tro = []; } if (A.vt) { A.vt.ev = []; A.vt.ef = []; } A.rev++; P.proxima(A);
@@ -48,7 +48,11 @@
       if (s.aviones.length) pon('flota', s.aviones.length === 1 ? 'Sitio para tu avión' : `Sitio para tus ${s.aviones.length} aviones`, H.alojar(d, s.aviones), 'puestoG', 'Cada avión tuyo necesita un puesto de su tamaño.'); return L;
     }
     // Lo que ya está pagado y solo espera a que acabe la obra no es lo mismo que lo que falta
-    function falta(s) { const L = mira(s), z = acabado(s); if (z !== s) { const F = mira(z); for (const x of L) { const q = F.find(y => y.k === x.k); if (!x.ok && q && q.ok) x.obras = 1; } } const A = s.apt, d = P.calc(z.apt); for (const [k, t] of [['cinta', 'Una cinta de recogida'], ['aseos', 'Aseos']]) L.push({ k, t, ok: d.L(k).length > 0, obra: k, op: 1 }); return L; }
+    function falta(s) { const L = mira(s), z = acabado(s); if (z !== s) { const F = mira(z); for (const x of L) { const q = F.find(y => y.k === x.k); if (!x.ok && q && q.ok) x.obras = 1; } } const A = s.apt, d = P.calc(z.apt); for (const [k, t] of [['cinta', 'Una cinta de recogida'], ['aseos', 'Aseos']]) L.push({ k, t, ok: d.L(k).length > 0, obra: k, op: 1 });
+      // El embarque internacional se vende con lo demás: se recuerda a quien lo tenía o tiene rutas que cruzan una frontera
+      const n = s.eco && s.eco.v === 2 ? A.contratos.filter(c => D.frontera(c.ciudad)).length + Object.keys(s.rutas).filter(D.frontera).length : 0, tenia = A.ref && A.ref.int;
+      if (n || tenia) L.push({ k: 'intl', t: 'Zona internacional', ok: d.intl.size > 0 && P.cruces(z.apt).length > 0, op: 1, ayuda: `No hace falta para abrir. ${tenia ? 'La tenías y se vendió con el resto. ' : ''}${n ? `${n === 1 ? 'Una de tus rutas cruza' : `${n} de tus rutas cruzan`} una frontera. ` : ''}${d.intl.size ? 'Ya está pintada: le falta un control de pasaportes que toque el cristal.' : 'Píntala en el embarque, con alguna puerta dentro y un control de pasaportes en el borde.'}` });
+      return L; }
     const listo = s => falta(s).every(x => x.ok || x.op);
 
     // Qué contratos tienen ya puesto libre a su hora, empezando por los que más pagan

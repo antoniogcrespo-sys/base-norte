@@ -32,6 +32,7 @@ test('hay seis áreas y veintidós secciones; sin aerolínea, diecisiete', () =>
 test('el buscador encuentra los sitios por su nombre de ahora y por el de antes', () => {
   const { N } = pagina(), va = { 'Terminal': 'operacion', 'Operación': 'operacion', 'Uso de la pista': 'slots', 'Slots': 'slots', 'Informe': 'semana', 'Retos': 'objetivos', 'Sucesos': 'semana', 'Cuentas': 'compania', 'Compañía': 'compania', 'Aviones': 'flota', 'colas': 'colas', 'PERSONAL': 'personal', 'prestamo': 'credito', 'licencia': 'objetivos' };
   for (const [t, k] of Object.entries(va)) A.equal(N.encuentra(t, s)[0].k, k, t);
+  const on = M.int.on; M.int.on = () => true; A.equal(N.encuentra('zona internacional', s)[0].k, '+intl'); A.equal(N.encuentra('internacional', s)[0].k, '+intl'); M.int.on = on;
   A.equal(N.encuentra('xyzw', s).length, 0); A.ok(N.encuentra('', s).length > 30);
   A.ok(N.encuentra('seguridad', s).some(q => q.k === '+control'));
 });

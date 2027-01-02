@@ -46,3 +46,9 @@ test('a media semana también cierra bien, y las obras de siempre no cambian', (
   const s = partida(); M.avanzar(s, 3 * 1440 + 700); while (s.t % SEM < 3 * 1440) M.avanzar(s, 500); const h = s.historial.length; M.ref.cerrar(s); pasa(s, 2); A.equal(s.historial.length, h + 1); A.ok(P.valido(s.apt));
   const q = partida(); q.apt.tierra.oeste = 1; const r = M.edificar(q, 'edificio', 20, 25, 25, 28); A.ok(r.ok, r.msg); A.equal(r.dias, 1); A.equal(q.apt.obras.length, 1); A.ok(!M.edificar(q, 'edificio', 60, 26, 64, 30).ok);
 });
+test('la zona internacional vendida se recuerda en la lista, sin impedir que se abra', () => {
+  const s = partida(), z = () => M.ref.falta(s).find(x => x.k === 'intl'), emb = []; for (let i = 0; i < P.GN && emb.length < 1; i++) if (s.apt.suelo[i] === '2') emb.push(i);
+  s.apt.contratos[0].ciudad = 'Londres Heathrow'; s.apt.intl = emb; s.apt.rev++; A.ok(M.ref.previa(s).int); A.ok(M.ref.cerrar(s).ok); A.ok(P.valido(JSON.parse(JSON.stringify(s.apt))));
+  A.ok(z() && !z().ok && z().op); A.match(z().ayuda, /La tenías/); levanta(s, 1); pasa(s, 1);
+  A.ok(M.edificar(s, 'intl', 40, 26, 50, 29).ok); A.ok(!z().ok); A.match(z().ayuda, /pasaportes/); const r = [0, 1].some(g => [26, 27, 28].some(y => [39, 40, 38].some(x => { const q = M.construir(s, 'pasaporte', x, y, g); if (q.ok && !z().ok) M.vender(s, q.id); return q.ok && z().ok; }))); A.ok(r, 'con una cabina en el cristal queda hecha'); A.ok(M.ref.abrir(s).ok);
+});

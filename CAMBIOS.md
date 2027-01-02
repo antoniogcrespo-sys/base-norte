@@ -1,3 +1,8 @@
+# Entrega 48.2 · La zona internacional, a la vista
+
+- **Zona internacional** está ahora en Construir, Edificio, al lado de «Zona de embarque». Antes estaba en «Facturar y embarcar». El buscador la encuentra y la deja lista para pintar.
+- La reforma integral avisa antes de cerrar de que también se vende. Durante la obra sale en la lista, con cuántas de tus rutas cruzan una frontera. No hace falta para abrir.
+
 # Entrega 48.1 · El mapa y los vuelos, en tu aeropuerto
 
 - El mapa de rutas y el panel de salidas y llegadas están ahora en Aeropuerto, al lado de «Ver», con el nombre **Mapa y vuelos**. Antes estaban en Aerolíneas, como «Vuelos de hoy». Desde Rutas también hay un botón que lleva allí.
