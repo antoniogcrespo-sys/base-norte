@@ -1,4 +1,4 @@
-# Base Norte · Entrega 47
+# Base Norte · Entrega 48
 
 Abre `index.html` con doble clic. Si tienes el ZIP, descomprímelo entero primero. Funciona sin conexión. Puedes consultar la [guía con capturas](Guia.html) y el [registro de cambios](CAMBIOS.md).
 
@@ -8,6 +8,7 @@ Al crear una partida puedes empezar «Con el aeropuerto» o «Con tu primer avi�
 
 - Abres con una ruta diaria al gran aeropuerto del país. Las demás empiezan con uno, dos o tres vuelos por semana.
 - **Observar:** mira cómo trabajan veinte aeropuertos, ocho de ellos famosos, sin tocar tu partida. Tiene visita guiada y un apartado para cambiar cosas y comparar.
+- **Reforma integral:** en Aeropuerto, Construir, puedes cerrar unas semanas, venderlo todo y construir de cero en el mismo terreno. Las aerolíneas te esperan con sus rutas durante 6, 8 o 10 semanas.
 - **Comodidad:** en Aeropuerto, Comodidad, ves la nota de cada sitio de espera. Con más asientos, plantas y servicios, los viajeros salen más contentos y gastan más.
 - **Horas de pista:** en Aerolíneas ves las horas libres y ocupadas, los minutos que hacen falta entre avión y avión y qué obras los acortan.
 - **Rutas:** en Aeropuerto, Rutas, ves cuánto llena cada una. Las llenas piden más días o una segunda hora; las vacías avisan antes de quitar días. Puedes ayudarlas con un descuento o con publicidad.
@@ -167,6 +168,7 @@ Sin licencia, Mi aerolínea es una sola pantalla que dice cómo conseguirla. Cad
 - `observar.html`, `observar.js`, `observarvista.js` y `observar.css`: página para observar aeropuertos y comparar cambios. No lee ni escribe partidas.
 - `famosos.js`: los planos, los vuelos y la visita de los ocho aeropuertos famosos.
 - `comodidad.js` y `confortvista.js`: la nota de cada sitio de espera, su efecto y su pantalla.
+- `reforma.js` y `reformavista.js`: reforma integral, con la venta, las rutas en espera, el plazo, la apertura y su pantalla.
 - `hub.js` y `hubvista.js`: candidatura a hub, ofertas de las alianzas, oleadas, enlaces entre compañías y su pantalla.
 - `categorias.js`, `internacional.js` y `escalon.js`: escalones del aeropuerto, embarque separado, y su pantalla junto con los cambios de hora.
 - `rutas.js` y `misrutas.js`: ocupación, crecimiento y ayudas de cada ruta, y su pantalla.

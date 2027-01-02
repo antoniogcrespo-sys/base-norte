@@ -8,7 +8,7 @@
     // Se restauran los mismos objetos, para que nada que los tenga a mano se quede con una copia
     function vuelve(A, f) { const m = new Map(A.objs.map(o => [o.id, o])); A.objs = f.objs.map(o => { const q = m.get(o.id); if (!q) return o; for (const k in q) if (!(k in o)) delete q[k]; return Object.assign(q, o); }); A.filas = f.filas; A.suelo = f.suelo; A.alto = f.alto; A.acab = f.acab; if (f.duty) A.duty = f.duty; else delete A.duty; if (f.intl) A.intl = f.intl; else delete A.intl; for (const [p, x, y] of f.gente) { p.x = x; p.y = y; } A.rev++; }
     // Ningún avión puede quedarse sin puesto ni aislado de la pista
-    function avionesBien(s) { const d = P.calc(s.apt), ids = new Set(d.puestos.map(p => p.id)); if (!H.alojar(d, s.aviones)) return 'Tus aviones se quedarían sin puesto.'; return s.aviones.concat(s.apt.visitas).some(a => a.puesto && !ids.has(a.puesto)) ? 'Dejaría aislado a un avión: el puesto tiene que tocar una calle de rodaje unida a la pista.' : ''; }
+    function avionesBien(s) { if (H.cerrado && H.cerrado(s)) return ''; const d = P.calc(s.apt), ids = new Set(d.puestos.map(p => p.id)); if (!H.alojar(d, s.aviones)) return 'Tus aviones se quedarían sin puesto.'; return s.aviones.concat(s.apt.visitas).some(a => a.puesto && !ids.has(a.puesto)) ? 'Dejaría aislado a un avión: el puesto tiene que tocar una calle de rodaje unida a la pista.' : ''; }
     const deAvion = m => /^puesto|^rodaje$/.test(m.tipo);
     function mover(s, id, x, y, r, n) {
       const A = s.apt, m = P.calc(A).ids.get(id); if (!m) return mal('Ya no está.'); const coste = costeMover(m); if (coste && H.pobre(s, coste)) return mal(SIN);

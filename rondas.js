@@ -7,8 +7,8 @@
     function pon(s, si) { if (!si) { s.ritmo = 'tiempo'; delete s.ron; return; } s.ritmo = 'rondas'; if (!s.ron) s.ron = { n: 0, dias: [], ult: [], ac: total(s.semana), marca: s.nid, vivo: false }; }
     // Avanza como mucho hasta medianoche y apunta el día terminado
     function paso(s, n) {
-      const t0 = s.t, r = H.avanzar(s, Math.min(n, DIA - s.t % DIA)), R = s.ron; if (s.t === t0 || s.t % DIA) return r;
-      const cierra = s.t % SEM === 0, w = cierra ? s.historial[s.historial.length - 1] : s.semana, z = total(w); R.dias.push({ d: (s.t / DIA - 1) % 7, v: z[0] - R.ac[0], p: z[1] - R.ac[1], t: z[2] - R.ac[2] }); R.ac = z;
+      const t0 = s.t, u0 = s.historial[s.historial.length - 1], r = H.avanzar(s, Math.min(n, DIA - s.t % DIA)), R = s.ron; if (s.t === t0 || s.t % DIA) return r;
+      const cierra = s.t % SEM === 0, u = s.historial[s.historial.length - 1], w = cierra && u !== u0 ? u : s.semana, z = total(w); R.dias.push({ d: (s.t / DIA - 1) % 7, v: z[0] - R.ac[0], p: z[1] - R.ac[1], t: z[2] - R.ac[2] }); R.ac = z;
       if (cierra) { R.n++; R.ult = R.dias; R.dias = []; R.ac = [0, 0, 0]; R.marca = s.nid; } return r;
     }
     function hasta(s, t) { while (s.t < t && !s.fin) paso(s, t - s.t); }
@@ -21,7 +21,7 @@
     }
     // Lo que conviene mirar antes de jugar la semana. La crisis va aparte, porque hay que decidirla
     function bandeja(s) {
-      const L = [], fin = (Math.floor(s.t / SEM) + 1) * SEM, h = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'), B = s.bol; if (s.fin) return L;
+      const L = [], fin = (Math.floor(s.t / SEM) + 1) * SEM, h = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'), B = s.bol; if (s.fin || H.ref && H.ref.cerrado(s)) return L; { const n = H.ref ? H.ref.espera(s).length : 0; if (n) L.push({ tono: 'mal', titulo: n === 1 ? 'Una ruta espera puesto' : `${n} rutas esperan puesto`, texto: `Desde la reforma no tienen sitio a su hora. Si en ${H.ref.semanas(H.ref.quedan(s))} siguen igual, se van.`, a: 'necesito', v: 'puestoG', t: 'Construir un puesto' }); }
       if (s.rojos) L.push({ tono: 'mal', titulo: 'Estás sin dinero', texto: `${4 - s.rojos === 1 ? 'Si acabas esta semana en números rojos, la compañía quiebra.' : `Te quedan ${4 - s.rojos} semanas para volver a tener caja.`}`, a: 'ir', v: 'credito', t: 'Ver el crédito' });
       if (B && B.opa) L.push({ tono: 'mal', titulo: 'Pueden quitarte la compañía', texto: 'Un rival tiene más acciones tuyas que tú.', a: 'ir', v: 'acciones', t: 'Ver Acciones' }); else if (B && B.junta && B.junta.faltas) L.push({ tono: 'mal', titulo: 'La junta está descontenta', texto: 'Otro trimestre en pérdidas y te sustituye.', a: 'ir', v: 'acciones', t: 'Ver Acciones' });
       for (const q of s.ops.sub) if (q.of) L.push({ titulo: `Elige quién se queda el slot de las ${h(q.hora)}`, texto: `Tienes ${q.of.length} ${q.of.length === 1 ? 'oferta' : 'ofertas'}.${q.hasta <= fin ? ' Caducan esta semana.' : ''}`, a: 'ir', v: 'slots', t: 'Ver ofertas' });

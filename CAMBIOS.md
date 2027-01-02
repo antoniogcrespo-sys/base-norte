@@ -1,3 +1,16 @@
+# Entrega 48 · Reforma integral
+
+- En Aeropuerto, Construir, al final de «Cambiar lo que ya tienes», está **Reforma integral**. Cierras el aeropuerto, lo vendes todo de una vez y empiezas de cero en el mismo terreno.
+- Recibes la mitad de lo que costó, como en cualquier venta. Antes de decidir ves cuánto es, qué conservas y cuánto plazo tienes.
+- Conservas el terreno, la pista con sus mejoras, lo investigado, la categoría, los planos guardados, la plantilla y tus aviones.
+- Las aerolíneas esperan con sus rutas, sus horas y su precio. El plazo es de 6, 8 o 10 semanas, según los vuelos que tengas. Si se acaba, hay 4 semanas más, pero cada aerolínea pierde 10 puntos de confianza. Después se van.
+- Con el aeropuerto cerrado no hay ingresos, sueldos ni mantenimiento. Tampoco baja la reputación.
+- Una lista dice qué falta para abrir y cuántas rutas tendrían puesto a su hora. Puedes abrir antes del plazo. Las rutas sin puesto esperan al menos cuatro semanas más.
+- Antes de cerrar se guarda un punto en Partidas, para volver si te arrepientes.
+- No está en los desafíos, porque su tiempo está contado.
+
+Las partidas guardadas siguen igual.
+
 # Entregas 45, 46 y 47 · Los menús, ordenados
 
 - Hay seis áreas y cada una responde a una pregunta: Semana, Aeropuerto, Aerolíneas, Mi aerolínea, Progreso y Dinero. Son 22 sitios en vez de 31, y 17 si aún no tienes aerolínea. No se ha quitado nada.

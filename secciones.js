@@ -12,7 +12,7 @@
     { k: 'accesos', t: 'Accesos y exterior', para: 'Cómo se llega al aeropuerto y lo que hay alrededor.', G: [['Aparcar', ['aparcamiento', 'garaje', 'expres']], ['Llegar sin coche', ['parada', 'taxis', 'lanzadera', 'estacion']], ['Carretera', ['enlace']], ['Alrededores', ['hotel', 'jardin', 'solar']]] }
   ];
   // Lo que cambia algo que ya está puesto
-  const CAMBIAR = { editar: ['Mover, copiar y vender', 'Mueve, copia o vende varias cosas a la vez, y coloca conjuntos ya hechos.', ['vender', 'mover', 'moveredif', 'copiar']], moderno: ['Modernizar', 'Mejora lo que ya tienes sin moverlo.'] };
+  const CAMBIAR = { editar: ['Mover, copiar y vender', 'Mueve, copia o vende varias cosas a la vez, y coloca conjuntos ya hechos.', ['vender', 'mover', 'moveredif', 'copiar']], moderno: ['Modernizar', 'Mejora lo que ya tienes sin moverlo.'], reforma: ['Reforma integral', 'Cierra unas semanas, véndelo todo y empieza de cero en el mismo terreno, sin perder las rutas.'] };
   const de = new Map(); for (const s of L) for (const [, O] of s.G) for (const k of O) de.set(k, s.k);
   const existe = k => L.some(s => s.k === k) || !!CAMBIAR[k], E = { L, CAMBIAR, de: k => de.get(k) || 'edificio', existe, nombre: k => (L.find(s => s.k === k) || { t: (CAMBIAR[k] || [''])[0] }).t };
   raiz.Secciones = E; if (typeof module !== 'undefined') module.exports = E;
