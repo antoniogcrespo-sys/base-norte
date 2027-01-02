@@ -88,8 +88,8 @@ Hay seis áreas y cada una responde a una pregunta:
 | Área | Pregunta | Qué tiene |
 |---|---|---|
 | **Semana** | ¿Qué decido hoy? | Informe, propuestas, sucesos y jugar |
-| **Aeropuerto** | ¿Cómo es y cómo funciona? | Ver, Construir (con pista y terreno) y Gestionar (colas, personal, maletas, comodidad y locales) |
-| **Aerolíneas** | ¿Quién vuela aquí? | Contratos, Rutas, Alquileres, Horas de pista y Vuelos de hoy |
+| **Aeropuerto** | ¿Cómo es y cómo funciona? | Ver, Mapa y vuelos, Construir (con pista y terreno) y Gestionar (colas, personal, maletas, comodidad y locales) |
+| **Aerolíneas** | ¿Quién vuela aquí? | Contratos, Rutas, Alquileres y Horas de pista |
 | **Mi aerolínea** | ¿Qué vuelo yo? | Mapa, Horarios, Cambios, Flota, Conexiones y alianzas, y Rivales |
 | **Progreso** | ¿Hacia dónde voy? | Objetivos, Investigación, Categoría y hub, y En venta |
 | **Dinero** | ¿Cómo me va? | Cuentas, Estadísticas, y Crédito y acciones |

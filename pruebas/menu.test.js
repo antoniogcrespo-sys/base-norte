@@ -39,3 +39,10 @@ test('los favoritos guardados antes siguen valiendo', () => {
   const { N, E } = pagina(); N.pintar('compania', s, 'operacion');
   A.match(E.prefBN.innerHTML, /data-v="operacion"/); A.match(E.prefBN.innerHTML, /data-v="slots"/);
 });
+test('el mapa y los vuelos del aeropuerto están en Aeropuerto, con o sin aerolínea propia', () => {
+  for (const tierra of [false, true]) { const { N, E } = pagina(tierra); N.pintar('aeropuerto', s, 'operacion'); A.equal(vistas(E.nav.children)[1], 'vuelos'); for (const t of ['mapa de rutas', 'panel', 'vuelos']) A.ok(N.encuentra(t, s).some(q => q.k === 'vuelos'), t); }
+});
+test('la pantalla para crear la aerolínea cuenta con la caja del aeropuerto', () => {
+  const t = lee('interfaz.js'), panel = t.slice(t.indexOf('  function panel() {'), t.indexOf('// ---------- Vuelos: panel'));
+  A.ok(t.includes("Gestion.tapa(s, 'mapa') || M.con.aire(s, panel)")); A.ok(!panel.includes('Gestion.tapa'), 'dentro de panel() la caja ya es la de la aerolínea');
+});

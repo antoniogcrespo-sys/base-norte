@@ -1,3 +1,9 @@
+# Entrega 48.1 · El mapa y los vuelos, en tu aeropuerto
+
+- El mapa de rutas y el panel de salidas y llegadas están ahora en Aeropuerto, al lado de «Ver», con el nombre **Mapa y vuelos**. Antes estaban en Aerolíneas, como «Vuelos de hoy». Desde Rutas también hay un botón que lleva allí.
+- Con el aeropuerto cerrado por reforma, el panel explica por qué no hay vuelos.
+- Con la licencia conseguida, «Crea tu aerolínea» decía que la caja del aeropuerto era 0 € y no dejaba crearla. Ya cuenta con tu dinero.
+
 # Entrega 48 · Reforma integral
 
 - En Aeropuerto, Construir, al final de «Cambiar lo que ya tienes», está **Reforma integral**. Cierras el aeropuerto, lo vendes todo de una vez y empiezas de cero en el mismo terreno.
