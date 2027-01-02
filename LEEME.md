@@ -100,7 +100,7 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - **En Aeropuerto:** elige qué construir y pulsa o arrastra en el plano. R gira, Escape suelta y la rueda acerca. Sin herramienta, arrastra para moverte y pulsa un objeto para moverlo o venderlo.
 - **Colas:** en Aeropuerto, Colas, pon filas con cinta con «Ordenar todas» o dibújalas tú. Varios mostradores comparten entonces una sola cola. Los viajeros entran por la abertura y no cruzan la cinta: deja libre el paso a las puertas. Puedes dar prioridad a quien tiene el vuelo más cerca, cobrar un paso rápido en seguridad y usar personal polivalente. Verás cuánto te cuesta la espera y qué hacer.
 - **Plantas:** los botones 2, 1, 0 y −1 del plano, o las teclas Re Pág y Av Pág. Las plantas altas necesitan edificio debajo; el sótano empieza bajo la terminal. Une las plantas con escaleras o con un ascensor.
-- **Otro aeropuerto:** en Aeropuerto, En venta. Vendes el tuyo y te mudas. Hay doce: tres pequeños, tres medianos, tres grandes y tres con formas especiales (redondo, hexágono y estrella), cada uno con su problema. Solo en partidas que empiezan con el aeropuerto.
+- **Otro aeropuerto:** en Aeropuerto, En venta. Vendes el tuyo y empiezas de nuevas allí, con 420.000 € y sin aerolínea; la partida anterior se guarda en Partidas. Hay doce: tres pequeños, tres medianos, tres grandes y tres con formas especiales (redondo, hexágono y estrella), cada uno con su problema. Solo en partidas que empiezan con el aeropuerto.
 - **Terreno:** tres parcelas a la venta (oeste, sur y este). La este pide investigarla antes. La sur aleja la carretera.
 - **Más rápido al construir:** la tecla C repite el objeto elegido; Copiar zona repite un conjunto y permite guardarlo en Mover, copiar y vender. Todo se puede deshacer; una ampliación, mientras siga en obras.
 - **Vender varios:** en Construir, «Vender varios». Toca lo que quieras vender o arrastra un recuadro, mira cuánto recuperas y confirma. Otro toque quita la marca.
@@ -172,7 +172,7 @@ Las cinco áreas recuerdan la última sección visitada. Con **/** buscas seccio
 - `estrellas.js`: sus pantallas.
 - `concesion.js`: empezar en tierra, propuestas, confianza, subvenciones, licencia y dos cajas, sin pantalla.
 - `partes.js`: alquiler por partes, sin pantalla. Las pantallas están en `gestion.js`.
-- `venta.js`: aeropuertos en venta, precios, inspección y mudanza, sin pantalla. Cada aeropuerto es una ficha de `LISTA`: para añadir otro, copia una.
+- `venta.js`: aeropuertos en venta, precios, inspección y comienzo de nuevas, sin pantalla. Cada aeropuerto es una ficha de `LISTA`: para añadir otro, copia una.
 - `mercado.js`: pantalla «En venta».
 - `gestion.js`: sus pantallas.
 

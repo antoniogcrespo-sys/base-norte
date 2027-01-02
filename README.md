@@ -31,7 +31,7 @@ Para jugar sin conexión, descarga el proyecto (**Code → Download ZIP**), desc
 - Separar el embarque internacional con pasaportes y pedir a las aerolíneas que cambien de hora.
 - Entrar en una de seis alianzas mundiales y elegir en qué rutas pones tu código.
 - Convertir tu aeropuerto en la base de una alianza: los vuelos llegan en oleadas y los viajeros cambian de avión en tu terminal.
-- Vender tu aeropuerto y mudarte a otro de los doce en venta, inspirados en aeropuertos reales y cada uno con sus problemas: desde La Gomera hasta uno redondo, uno hexagonal y uno en estrella.
+- Vender tu aeropuerto y empezar de nuevas en otro de los doce en venta, inspirados en aeropuertos reales y cada uno con sus problemas: desde La Gomera hasta uno redondo, uno hexagonal y uno en estrella.
 - Observar veinte aeropuertos, ocho de ellos famosos (Madrid-Barajas, Heathrow, Dubái, Singapur, JFK, Haneda, Ámsterdam y Estambul), cambiar cosas y comparar el resultado.
 - Cuidar la comodidad: asientos, plantas y servicios cambian el ánimo de los viajeros y lo que gastan.
 

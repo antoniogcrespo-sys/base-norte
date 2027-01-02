@@ -1,3 +1,13 @@
+# Entrega 44.2 · Otro aeropuerto, otra vez desde el principio
+
+- Comprar otro aeropuerto es ahora empezar de nuevas. Llegas con 420.000 €, lo mismo que en una partida nueva. Antes te llevabas todo el dinero que sobraba de la venta.
+- Tu aerolínea se queda en el aeropuerto que vendes, con sus aviones, sus rutas y su dinero. También se quedan la licencia, lo investigado y la confianza de las aerolíneas. Las deudas se pagan con la venta.
+- En el nuevo, la licencia para volar se consigue otra vez. Como ya llega con viajeros, pide además doce semanas llevándolo.
+- Si pides la inspección, lo que te rebajan del precio lo llevas en caja para arreglar lo que encontró.
+- Antes de decidir ves con cuánto empiezas, cómo llegas y qué se queda. La partida anterior sigue en Partidas, entera.
+
+Las partidas que ya se mudaron no cambian.
+
 # Entrega 44.1 · La aerolínea propia ya no se bloquea
 
 - Al crear tu aerolínea y poner el primer vuelo, la pantalla Semana se quedaba en «Calculando…» y se repintaba sin parar, así que los botones no respondían. Ya termina el cálculo y se queda quieta.

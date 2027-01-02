@@ -5,7 +5,7 @@ const semanas = (s, n) => { for (const f = s.t + n * M.SEM - s.t % M.SEM; s.t < 
 const rico = (base = 'SDR', caja = 2e7, t = 0) => { const s = M.nuevaTierra('Prueba', 3, base, 1); C.elegir(s, s.eco.cand.map(q => q.aer)); s.t = t * M.SEM + 345; s.caja = caja; s.historial = Array.from({ length: 12 }, () => ({ netoApt: 1e5, pax: 0, result: 1e5, est: { ajP: 12000 } })); return s; };
 const sinOcultos = (c, f) => { const L = V.LISTA[c].ocultos; V.LISTA[c].ocultos = []; try { return f(); } finally { V.LISTA[c].ocultos = L; } };
 
-const anda = (c, sem, f, t = 0) => sinOcultos(c, () => { const n = V.mudar(rico('SDR', 4e7, t), c).s; f(n); for (const m of n.apt.objs) m.listo = 0; n.apt.rev++; semanas(n, sem); return n; }), suma = (n, k) => n.historial.reduce((a, w) => a + w[k], 0);
+const anda = (c, sem, f, t = 0) => sinOcultos(c, () => { const n = V.mudar(rico('SDR', 4e7, t), c).s; n.caja = 4e7; f(n); for (const m of n.apt.objs) m.listo = 0; n.apt.rev++; semanas(n, sem); return n; }), suma = (n, k) => n.historial.reduce((a, w) => a + w[k], 0);
 test('solo hay rachas en Bilbao, sobre todo en invierno, y el radar las arregla', () => {
   D.situar('SDR'); for (let d = 0; d < 400; d++) ok.equal(P.sopla(d * 1440), 0); ok.match(P.comprobar(P.nuevo(), 'radarv', 10, 20, 0).msg, /viento/); D.situar('BIO-mv'); const M12 = Array(12).fill(0); for (let d = 0; d < 365; d++) if (P.sopla(d * 1440)) M12[M.fecha(d * 1440).getUTCMonth()]++; ok.ok(M12[0] + M12[11] + M12[1] > 2 * (M12[5] + M12[6] + M12[7]), M12.join());
   const sin = suma(anda('BIO', 5, () => 0, 40), 'visTarde'), con = suma(anda('BIO', 5, n => ok.ok(P.colocar(n.apt, 0, 'radarv', 70, 20, 0, 0).ok), 40), 'visTarde'); ok.ok(sin >= 30 && con < sin / 5, sin + ' ' + con);

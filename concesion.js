@@ -282,7 +282,9 @@
     function meta(s) {
       const e = s.eco, w = s.historial[s.historial.length - 1], T = tam(s), N = n => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
       if (e.lic) return { texto: `Ya tienes licencia: crea tu aerolínea cuando quieras. Necesitas ${euros(TASA + MINIMO)}`, estado: 'Mientras tanto, el aeropuerto sigue dando dinero igual', cumple: false };
-      return { texto: `Licencia para tener aerolínea propia: ${N(T.pax)} viajeros por semana, satisfacción de 58 y un aeropuerto que gane dinero, durante cuatro semanas seguidas`, estado: w ? `La última semana: ${N(gentio(w))} viajeros, satisfacción ${Math.round(s.sat)} y el aeropuerto ${w.netoApt + w.ayuda >= 0 ? 'ganó' : 'perdió'} ${euros(Math.abs(w.netoApt + w.ayuda))}` : 'Se comprueba cada domingo a medianoche', cumple: !!w && gentio(w) >= T.pax && s.sat >= 58 && w.netoApt + w.ayuda > 0 };
+      // Un aeropuerto comprado ya llega con viajeros: antes hay que demostrar que sabes llevarlo
+      const pide = e.ven && e.ven.cero ? H.ven().MINLIC : 0, lleva = s.historial.length, pronto = pide && lleva < pide - 3;
+      return { texto: `Licencia para tener aerolínea propia: ${N(T.pax)} viajeros por semana, satisfacción de 58 y un aeropuerto que gane dinero, durante cuatro semanas seguidas${pide ? `, y ${pide} semanas llevando este aeropuerto` : ''}`, estado: pronto ? `Llevas ${lleva} de ${pide} semanas aquí. Las cuatro seguidas cuentan desde la semana ${pide - 3}` : w ? `La última semana: ${N(gentio(w))} viajeros, satisfacción ${Math.round(s.sat)} y el aeropuerto ${w.netoApt + w.ayuda >= 0 ? 'ganó' : 'perdió'} ${euros(Math.abs(w.netoApt + w.ayuda))}` : 'Se comprueba cada domingo a medianoche', cumple: !!w && !pronto && gentio(w) >= T.pax && s.sat >= 58 && w.netoApt + w.ayuda > 0 };
     }
     function licencia(s) { s.eco.lic = 1; s.racha = 0; H.aviso(s, 'Tienes la licencia: ya puedes crear tu propia aerolínea, cuando te convenga. Míralo en Flota.', 'bien', true); }
     function crea(s, n) {
@@ -294,7 +296,7 @@
 
     const f = Number.isFinite;
     const valido = e => !!e && typeof e === 'object' && H.cat().valido(e) && H.hub().valido(e) && ['elige', 'tierra', 'aire'].includes(e.fase) && f(e.aire) && [e.cand, e.subs, e.subOf, e.falta, e.hechos].every(Array.isArray) && !!e.cias && Object.values(e.cias).every(z => z && f(z.fe)) && e.subs.every(x => x && PROG[x.k] && [x.paga, x.quedan, x.espera, x.total].every(f)) && e.subOf.every(k => PROG[k]) && e.falta.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && falta[q.pega] && f(q.pref) && f(q.k)) && H.par().valido(e.alq) && H.ven().valido(e.ven) && e.cand.every(q => q && CARACTER[q.aer] && D.MODELOS[q.modelo] && f(q.k));
-    return { tipo, TIPOS: CI.TIPOS, quienes, nace: (s, c) => H.rut().nace(s, c), segunda, horaLibre: hora, on, tierra, aire, pasar, nueva, previa, elegir, aqui, conocida, mercado, presion, entras, cesion, ceder, propuestas, pendientes, PROG, pagaSub, lento, servicio, PRIMERA, pedirSub, dejarSub, cobraSubs, cierra, semana, meta, licencia, crea, tiron, gentio, fe, alta, oferta, ofrece, paga: a => CARACTER[a].paga * NORMAL * (D.BASE.paga || 1), valido, CARACTER, TRATO, TASA, MINIMO, MAX_SUB };
+    return { tipo, TIPOS: CI.TIPOS, quienes, nace: (s, c) => H.rut().nace(s, c), segunda, horaLibre: hora, on, tierra, aire, pasar, nueva, previa, elegir, aqui, conocida, mercado, presion, entras, cesion, ceder, propuestas, pendientes, PROG, pagaSub, lento, servicio, PRIMERA, pedirSub, dejarSub, cobraSubs, cierra, semana, meta, licencia, crea, tiron, gentio, fe, alta, oferta, ofrece, paga: a => CARACTER[a].paga * NORMAL * (D.BASE.paga || 1), valido, CARACTER, TRATO, TASA, MINIMO, CAPITAL, MAX_SUB };
   }
   const E = { crear, PAGO: 1.5, SUBE: 1 }; raiz.Concesion = E; if (typeof module !== 'undefined') module.exports = E;
 })(typeof window !== 'undefined' ? window : globalThis);
