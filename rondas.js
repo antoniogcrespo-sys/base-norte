@@ -22,7 +22,7 @@
     // Lo que conviene mirar antes de jugar la semana. La crisis va aparte, porque hay que decidirla
     function bandeja(s) {
       const L = [], fin = (Math.floor(s.t / SEM) + 1) * SEM, h = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'), B = s.bol; if (s.fin) return L;
-      if (s.rojos) L.push({ tono: 'mal', titulo: 'Estás sin dinero', texto: `${4 - s.rojos === 1 ? 'Si acabas esta semana en números rojos, la compañía quiebra.' : `Te quedan ${4 - s.rojos} semanas para volver a tener caja.`}`, a: 'ir', v: 'compania', t: 'Ver el crédito' });
+      if (s.rojos) L.push({ tono: 'mal', titulo: 'Estás sin dinero', texto: `${4 - s.rojos === 1 ? 'Si acabas esta semana en números rojos, la compañía quiebra.' : `Te quedan ${4 - s.rojos} semanas para volver a tener caja.`}`, a: 'ir', v: 'credito', t: 'Ver el crédito' });
       if (B && B.opa) L.push({ tono: 'mal', titulo: 'Pueden quitarte la compañía', texto: 'Un rival tiene más acciones tuyas que tú.', a: 'ir', v: 'acciones', t: 'Ver Acciones' }); else if (B && B.junta && B.junta.faltas) L.push({ tono: 'mal', titulo: 'La junta está descontenta', texto: 'Otro trimestre en pérdidas y te sustituye.', a: 'ir', v: 'acciones', t: 'Ver Acciones' });
       for (const q of s.ops.sub) if (q.of) L.push({ titulo: `Elige quién se queda el slot de las ${h(q.hora)}`, texto: `Tienes ${q.of.length} ${q.of.length === 1 ? 'oferta' : 'ofertas'}.${q.hasta <= fin ? ' Caducan esta semana.' : ''}`, a: 'ir', v: 'slots', t: 'Ver ofertas' });
       if (H.vid) for (const q of H.vid().pendientes(s)) L.push({ titulo: q.titulo, texto: `Será ${q.cuando}. Puedes elegir qué hacer.`, a: 'vida', v: '', t: 'Decidir' });

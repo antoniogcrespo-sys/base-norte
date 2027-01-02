@@ -55,7 +55,7 @@ window.Progreso = (function () {
   const ACC = {
     'g-volar': () => { const n = M.asesor.llenar(S()); U.hecho(n ? { ok: true } : { ok: false, msg: 'No quedan huecos que mejoren el resultado.' }, `Añadidos ${uno(n, 'vuelo', 'vuelos')}.`); }, 'g-precio': () => { const r = M.asesor.precios(S()); U.hecho(r, `Precio cambiado en ${uno(r.n, 'ruta', 'rutas')}.`); },
     'g-podar': () => { const n = M.asesor.podar(S()); U.hecho({ ok: true }, `${uno(n, 'vuelo quitado', 'vuelos quitados')}.`); },
-    'g-aerolineas': () => { Taller.pestana('aerolineas'); U.ir('aeropuerto'); }, investiga: v => U.hecho(L.empezar(S(), v), `Proyecto en marcha: ${Q[v].nombre.toLowerCase()}.`), ladolab: v => { rama=''; lado = v; U.pintar(); }, encola: v => U.hecho(L.encolar(S(), v), 'Añadido a la cola.'), desencola: v => U.hecho(L.desencolar(S(), v), 'Quitado de la cola.'), aModernos: () => { Taller.modernos(); U.ir('aeropuerto'); }, aTerreno: () => { Taller.pestana('terreno'); U.ir('aeropuerto'); }, paralab: () => U.hecho(L.parar(S()), 'Proyecto parado. Lo avanzado se guarda.')
+    'g-aerolineas': () => U.ir('contratos'), investiga: v => U.hecho(L.empezar(S(), v), `Proyecto en marcha: ${Q[v].nombre.toLowerCase()}.`), ladolab: v => { rama=''; lado = v; U.pintar(); }, encola: v => U.hecho(L.encolar(S(), v), 'Añadido a la cola.'), desencola: v => U.hecho(L.desencolar(S(), v), 'Quitado de la cola.'), aModernos: () => { Taller.modernos(); U.ir('aeropuerto'); }, aTerreno: () => U.ir('terreno'), paralab: () => U.hecho(L.parar(S()), 'Proyecto parado. Lo avanzado se guarda.')
   };
   return { enfoca, ganar, mejores, investigacion, ACC, init: u => { U = u; S = u.s; }, reset: () => memo = {} };
 })();

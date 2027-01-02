@@ -48,7 +48,7 @@
     }
     function cabeEdificio(A, e, dx, dy) {
       const d = P.calc(A), v = P.via(A); for (const i of e.C) {
-        const [x, y, n] = P.xy(i), X = x + dx, Y = y + dy; if (!P.hay(X, Y)) return mal('Se sale de la finca.'); const t = P.natural(A, X, Y); if (t || Y < 16 || Y > v - 3) return mal(t === 'ajeno' ? 'Ese terreno no es tuyo. Puedes comprar parcelas en Terreno.' : 'El edificio no puede ocupar ese terreno.');
+        const [x, y, n] = P.xy(i), X = x + dx, Y = y + dy; if (!P.hay(X, Y)) return mal('Se sale de la finca.'); const t = P.natural(A, X, Y); if (t || Y < 16 || Y > v - 3) return mal(t === 'ajeno' ? 'Ese terreno no es tuyo. Puedes comprar parcelas en Construir, Pista y terreno.' : 'El edificio no puede ocupar ese terreno.');
         const j = P.ix(X, Y, n), o = d.ids.get(d.ocu[j]); if (d.suelo[j] && !e.C.has(j)) return mal('Choca con otro edificio.'); if (o && (P.TIPOS[o.tipo].fuera || !e.C.has(j))) return mal(`Ahí hay ${P.TIPOS[o.tipo].nombre.toLowerCase()}. Muévelo antes.`);
         if (!n && VEC.some(([a, b]) => P.hay(X + a, Y + b) && d.suelo[P.ix(X + a, Y + b)] && !e.C.has(P.ix(X + a, Y + b)))) return mal('Quedaría pegado a otro edificio.');
       } return { ok: true, coste: e.coste };

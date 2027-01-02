@@ -37,7 +37,7 @@
       puntual: {
         nombre: 'Siempre tarde', base: 'SDR', semilla: 5, desde: 0, semanas: 10, dificultad: 'Media', caja: 500000,
         lema: 'Heredas tres aviones en Santander con los vuelos tan juntos que cualquier retraso se arrastra todo el día.', reto: 'Haz que tus aviones salgan a su hora sin dejar de volar.',
-        pista: 'En Compañía verás de dónde salen los retrasos. Separar vuelos es gratis; más equipos de rampa cuestan poco.',
+        pista: 'En Dinero, Cuentas, verás de dónde salen los retrasos. Separar vuelos es gratis; más equipos de rampa cuestan poco.',
         monta(s) {
           flota(s, ['ATR', 'ATR', 'E190']); rutas(s, ['BCN', 'MAD', 'SVQ', 'STN', 'PMI', 'AGP']); const G = [['BCN', 'MAD'], ['PMI', 'SVQ'], ['STN', 'AGP']];
           s.aviones.sort((a, b) => a.id - b.id).forEach((a, i) => { const L = a.modelo === 'E190' ? G[2] : G[i]; for (let dia = 0; dia < 7; dia++) { let t = M.ABRE + 30; for (let k = 0; k < 8; k++) { const d = L[k % 2]; if (!M.comprobar(s, a, dia, t, d).ok) break; M.programar(s, a.id, dia, t, d); t = Math.ceil((t + M.rotacion(a.modelo, d, s)) / 5) * 5; } } });
@@ -55,7 +55,7 @@
       tierra: {
         nombre: 'Un negocio en tierra', base: 'VLC', semilla: 3, desde: 0, semanas: 16, dificultad: 'Media', caja: 1100000,
         lema: 'En Valencia quieren que el aeropuerto se pague solo, con tiendas, aparcamiento y otras compañías.', reto: 'Haz que el aeropuerto gane dinero por sí mismo.',
-        pista: 'Alquila puestos en Aerolíneas y pon negocios donde pase gente. Los beneficios de tus vuelos aquí no cuentan.',
+        pista: 'Firma contratos en Aerolíneas y pon negocios donde pase gente. Los beneficios de tus vuelos aquí no cuentan.',
         monta(s) { flota(s, ['ATR']); rutas(s, ['PMI', 'MAD', 'SVQ']); llena(s); },
         metas: [{ apt: 15000 }, { apt: 45000 }, { apt: 80000, sat: 60 }]
       },

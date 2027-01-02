@@ -34,15 +34,17 @@ window.Campana=(()=>{
     s.misionBN=m;U.hecho({ok:true},'El reto comienza el lunes.');
     if(m.tipo==='bahia'&&s.peticionBN)negociar(U,s.peticionBN);
   }
-  function portada(U){
+  // breve: en Semana solo sale lo que hay que mirar ahora; el diario está en Objetivos
+  function portada(U,breve){
     const s=U.s(),m=s.misionBN,n=Math.floor(s.t/M.SEM);
     const ayuda=s.base==='LEN'&&!s.eco?`<span>Ayuda semanal · ${n<26?'16.000 € hasta la semana 26':n<52?'8.000 € hasta la semana 52':'finalizada'}</span>`:'';
     if(M.des().activo(s))return ayuda?`<div class="bn-line">${ayuda}</div>`:'';
-    return `<div class="bn-line">${U.btn('diarioBN','',s.etapa>5?'Ver victoria y postal':'Diario y misiones')}
+    const pide=s.apt.ofertas.some(q=>q.id===s.peticionBN);if(breve&&s.etapa<=5&&!m&&!pide&&!ayuda)return '';
+    return `<div class="bn-line">${breve&&s.etapa<=5&&!m?'':U.btn('diarioBN','',s.etapa>5?'Ver victoria y postal':'Diario y misiones')}
       ${s.apt.ofertas.some(q=>q.id===s.peticionBN)?U.btn('negociarBN',s.peticionBN,'Petición en hora punta'):''}
       ${m?`<b>${U.esc(m.nombre)} · ${m.fin?m.exito?'Logrado':'Terminado':m.racha+'/3 semanas'}</b>`:''}${ayuda}
-      ${s.base==='LEN'&&s.etapa===2?U.btn('regionalBN','',s.regionalBN?'Volver a la meta de flota':'Elegir conectividad regional'):''}
-      ${(s.base==='SDR'||s.etapa===5)&&!Gestion.tierra(s)?U.btn('saltoBN','','Planificar el salto internacional'):''}</div>`;
+      ${!breve&&s.base==='LEN'&&s.etapa===2?U.btn('regionalBN','',s.regionalBN?'Volver a la meta de flota':'Elegir conectividad regional'):''}
+      ${!breve&&(s.base==='SDR'||s.etapa===5)&&!Gestion.tierra(s)?U.btn('saltoBN','','Planificar el salto internacional'):''}</div>`;
   }
   function postal(s,f,esc){
     const L=f.rutas.filter(d=>D.DESTINOS[d]), xy=a=>[((a.lon-D.BASE.lon+540)%360-180)*Math.cos(D.BASE.lat*Math.PI/180),D.BASE.lat-a.lat];

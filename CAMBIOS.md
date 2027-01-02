@@ -1,3 +1,18 @@
+# Entregas 45, 46 y 47 · Los menús, ordenados
+
+- Hay seis áreas y cada una responde a una pregunta: Semana, Aeropuerto, Aerolíneas, Mi aerolínea, Progreso y Dinero. Son 22 sitios en vez de 31, y 17 si aún no tienes aerolínea. No se ha quitado nada.
+- **Aeropuerto** tiene tres partes: Ver, Construir (con pista y terreno) y Gestionar (colas, personal, maletas, comodidad y locales). Antes había once botones juntos sobre el plano.
+- **Aerolíneas** reúne lo que estaba en cuatro sitios. En Contratos sale una línea por aerolínea, con su confianza y lo que deja; púlsala para ver sus contratos.
+- **Mi aerolínea** es una sola pantalla mientras no tengas licencia. Antes ocho secciones enseñaban el mismo cartel. En las partidas que empiezan con tu primer avión va antes que Aeropuerto.
+- **Objetivos** junta la licencia o la etapa, la categoría, el hub, el tamaño, las misiones y los retos.
+- **Dinero** junta las cuentas de la compañía y las del aeropuerto, las estadísticas, el préstamo, las acciones y el paso de dinero a la aerolínea.
+- Semana sigue avisando de lo importante, con un botón al sitio donde se resuelve. Los sucesos se deciden ahí mismo.
+- El buscador encuentra todas las secciones, también por su nombre antiguo. Los favoritos que tenías siguen valiendo.
+- En el móvil caben las seis áreas a la vez, sin deslizar.
+- En un reto, «Ver horarios» llevaba a una pantalla que no existía. Ya abre los horarios.
+
+Las partidas guardadas siguen igual.
+
 # Entrega 44.2 · Otro aeropuerto, otra vez desde el principio
 
 - Comprar otro aeropuerto es ahora empezar de nuevas. Llegas con 420.000 €, lo mismo que en una partida nueva. Antes te llevabas todo el dinero que sobraba de la venta.

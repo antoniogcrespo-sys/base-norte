@@ -56,7 +56,7 @@ window.Terminal=(()=>{
   function proyecto(U){
     if(origen)return;
     origen=U.s();borrador=F.copia(origen);U.editar(borrador);
-    document.body.classList.add('proyecto');Taller.reset();Taller.pestana('construir');U.pintar();
+    document.body.classList.add('proyecto');Taller.reset();Taller.entra('construir');U.pintar();
   }
   function terminar(U,ok){
     if(!origen)return;

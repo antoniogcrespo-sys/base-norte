@@ -60,12 +60,12 @@
     if (!s.cia.soc) { s.cia.soc = []; for (const k of ['acu', 'cms', 'cod', 'codIng']) s.semana[k] = 0; s.semana.soc = {}; if (s.lab) aviso(s, 'Novedades: Alianzas tiene ahora sección propia, con socios de código compartido que llenan los asientos que te sobran.', 'info'); }
     if (!s.ops) { s.ops = O6.nuevo(); s.semana.est = OPS.vacio(); aviso(s, 'Novedades: ya puedes gestionar los slots de tu pista y ver las estadísticas del aeropuerto. Empiezan a contar ahora.', 'info'); }
     if (!s.bol) { s.bol = B9.nuevo(s); if (s.mundo && s.lab) aviso(s, 'Novedades: puedes vender parte de tu compañía, comprar acciones de otras y, si llegas a mandar en ellas, absorberlas. Míralo en Acciones.', 'info'); }
-    if (!s.lab) { s.lab = L7.nuevo(); s.semana.lab = 0; aviso(s, 'Novedades: ya puedes investigar mejoras para tu compañía, y en Compañía verás cómo ganar más. El alquiler del ATR 72 baja a 30.000 € por semana.', 'info'); }
+    if (!s.lab) { s.lab = L7.nuevo(); s.semana.lab = 0; aviso(s, 'Novedades: ya puedes investigar mejoras para tu compañía, y en Dinero, Cuentas, verás cómo ganar más. El alquiler del ATR 72 baja a 30.000 € por semana.', 'info'); }
     if (!s.mundo) { if (s.apt && s.apt.v === 3) { s.semana.cris = 0; s.semana.mkt = 0; } migrarApt(s); X.nuevo(s); aviso(s, 'Dos compañías rivales, Chispa y Granvía, operan ahora cerca de ti. Las verás en Rivales.', 'info'); return s; }
     return migrarApt(s);
   }
   function migrarApt(s) {
-    if (s.apt && s.apt.v === 3 && !s.apt.filas) { s.apt.filas = []; aviso(s, 'Novedades: ya puedes ordenar las colas con filas, prioridad y paso rápido de pago. Míralo en Aeropuerto, Colas.', 'info'); }
+    if (s.apt && s.apt.v === 3 && !s.apt.filas) { s.apt.filas = []; aviso(s, 'Novedades: ya puedes ordenar las colas con filas, prioridad y paso rápido de pago. Míralo en Gestionar, Colas.', 'info'); }
     if (s.apt && s.apt.v === 3 && s.apt.filas.length && !s.apt.filasOk) recoloca(s); if (s.apt && s.apt.v === 3) s.apt.filasOk = 1;
     if (s.apt && s.apt.v === 3) { const alta0 = !s.apt.alto; if (P.ampliar(s.apt)) { L7.sincroniza(s); aviso(s, alta0 ? 'Novedades: puedes comprar parcelas y construir en cuatro plantas, del sótano a la segunda. Míralo en Aeropuerto.' : 'Novedades: hay más parcelas a la venta, puedes mover edificios enteros, ajustar cada local y aceptar retos. Míralo en Aeropuerto.', 'info'); } P.arrimaEnlace(s.apt); return s; }
     const vale = s.apt && s.apt.mods ? P.valorAnterior(s.apt) : 0; s.apt = P.paraFlota(s.aviones); s.caja += vale; if (!Number.isFinite(s.sat)) s.sat = 55; s.racha = 0;
@@ -224,7 +224,7 @@
   function recoloca(s) {
     const A = s.apt, malas = A.filas.filter(f => { const B = Object.assign({}, A, { filas: A.filas.filter(q => q !== f), rev: -1 }), c = P.comprobarFila(B, f.x, f.y, f.x + f.w - 1, f.y + f.h - 1, f.n || 0); return !c.ok && /Deja libre/.test(c.msg); }); if (!malas.length) return;
     for (const f of malas) quitaFila(s, f.id, 1); for (const c of P.proponerFilas(A)) if (malas.some(f => f.tipo === c.tipo)) { const r = P.ponerFila(A, ...c.q), f = A.filas.find(q => q.id === r.id), v = malas.find(q => q.tipo === c.tipo); if (r.ok) { paga(s, r.coste); if (v.prio) f.prio = 1; } }
-    A.rev++; aviso(s, 'Alguna fila tapaba el paso de una puerta y los viajeros tenían que cruzarla. La hemos cambiado de sitio y te hemos devuelto la diferencia. Míralo en Aeropuerto, Colas.', 'info');
+    A.rev++; aviso(s, 'Alguna fila tapaba el paso de una puerta y los viajeros tenían que cruzarla. La hemos cambiado de sitio y te hemos devuelto la diferencia. Míralo en Gestionar, Colas.', 'info');
   }
   // Filas para ordenar las colas
   function fila(s, ...q) { const c = P.comprobarFila(s.apt, ...q); if (!c.ok) return c; if (s.caja < c.coste) return mal(SIN); const r = P.ponerFila(s.apt, ...q); paga(s, r.coste); return r; }

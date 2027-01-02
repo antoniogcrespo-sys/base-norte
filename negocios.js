@@ -29,24 +29,25 @@ window.Negocios = (() => {
     const { btn, eur, esc } = U; return `<article class="ficha suceso"><h3>${q.titulo}</h3><p>${esc(q.texto)}</p>${q.elegida ? `<p><strong>Has decidido:</strong> ${q.elegida.titulo}. ${q.elegida.detalle}</p>` : `<div class="salidas">${q.opciones.map(o => `<button data-a="suceso" data-v="${q.id}|${o.id}" ${o.puede ? '' : 'disabled'}><strong>${o.titulo}</strong><span class="coste ${o.coste < 0 ? 'bien' : ''}">${o.coste > 0 ? eur(o.coste) : o.coste < 0 ? 'Cobras ' + eur(-o.coste) : 'Gratis'}</span><span class="det">${o.detalle}${o.mejor ? ' <b class="bien">Recomendada.</b>' : ''}${o.puede ? '' : ' No tienes dinero suficiente.'}</span></button>`).join('')}</div><p class="gris">Si no decides antes d${q.cuando.startsWith('el ') ? '' : 'e '}${q.cuando}, se hará «${q.opciones[q.opciones.length - 1].titulo.toLowerCase()}».</p>`}${q.e.o || q.e.x != null ? `<div class="acc">${btn('versuceso', q.id, 'Ver en el plano', 'txt')}</div>` : ''}</article>`;
   }
   const todos = s => (s.apt.vt ? s.apt.vt.ev : []).map(e => V().suceso(s, e)).sort((a, b) => !!a.dec - !!b.dec || a.e.desde - b.e.desde);
-  function vida() {
-    const s = S(), { btn, eur, esc } = U, L = todos(s), R = V().retos(s), sem = n => n === 1 ? '1 semana' : n + ' semanas';
+  function retos() {
+    const s = S(), { btn, eur, esc } = U, R = V().retos(s), sem = n => n === 1 ? '1 semana' : n + ' semanas';
     const reto = (r, mio) => `<article class="ficha"><h3>${r.titulo}</h3><p>${esc(r.texto)}</p>${mio ? `<ul class="metas">${r.mira.map(([t, ok]) => `<li class="${ok ? 'bien' : ''}">${ok ? '✓' : '○'} ${esc(t)}</li>`).join('')}</ul><p class="gris">${r.segs > 1 ? `Llevas ${r.van} de ${r.segs} semanas seguidas. ` : ''}${r.quedan === 1 ? 'Queda' : 'Quedan'} ${sem(r.quedan)}.</p>` : `<p class="gris">Tienes ${sem(r.sem)}.</p>`}<p><strong>Premio: ${eur(r.premio)}</strong></p><div class="acc">${mio ? `${btn(r.a, r.v || '', r.t)}${btn('retodejar', r.id, U.confirma() === 'retodejar-' + r.id ? 'Confirmar' : 'Dejarlo', 'txt')}` : btn('reto', r.id, 'Aceptar', 'pri')}</div></article>`;
-    return `<h3>Qué pasa esta semana</h3>${L.map(suceso).join('') || '<p class="gris">Nada fuera de lo normal. Al empezar cada semana puede surgir algo.</p>'}
-    <h3>Tus retos</h3>${R.activos.map(r => reto(r, 1)).join('') || '<p class="gris">No llevas ninguno. Son opcionales: si no los cumples, no pierdes nada.</p>'}
-    ${R.ofr.length ? `<h3>Puedes aceptar</h3>${R.ofr.map(r => reto(r)).join('')}` : ''}<div class="acc">${btn('retootros', '', R.ofr.length ? 'Pedir otros retos' : 'Buscar retos')}</div>
+    return `<h3>Tus retos</h3>${R.activos.length ? `<div class="cols">${R.activos.map(r => reto(r, 1)).join('')}</div>` : '<p class="gris">No llevas ninguno. Son opcionales: si no los cumples, no pierdes nada.</p>'}
+    ${R.ofr.length ? `<h3>Puedes aceptar</h3><div class="cols">${R.ofr.map(r => reto(r)).join('')}</div>` : ''}<div class="acc">${btn('retootros', '', R.ofr.length ? 'Pedir otros retos' : 'Buscar retos')}</div>
     ${R.hechos.length ? `<h3>Últimas noticias</h3>${R.hechos.map(h => `<p><strong class="${h.bien ? 'bien' : ''}">${h.titulo}.</strong> ${h.texto}</p>`).join('')}` : ''}`;
   }
+  // Lo que pasa esta semana en la terminal: se decide en Semana, y también junto al plano
+  const sucesos = () => { const L = todos(S()); return L.length ? `<h3>Qué pasa esta semana</h3>${L.map(suceso).join('')}` : ''; };
   const aviso = s => { const L = V().pendientes(s); return L.length ? `<div class="aviso-c"><p><strong>${L.length === 1 ? L[0].titulo + '.' : `Hay ${L.length} sucesos por decidir.`}</strong></p>${U.btn('vida', '', 'Decidir')}</div>` : ''; };
   const ACC = {
-    vida: () => abre('vida'), locales: () => abre('locales'), colas: () => abre('colas'),
+    vida: () => U.ir(S().ron ? 'semana' : 'operacion'), locales: () => abre('locales'), colas: () => abre('colas'),
     local: v => { const [id, k, i] = v.split('|'), r = O().ajustar(S(), +id, { [k]: +i }); U.hecho(r, r.ok && r.coste ? `Reforma hecha por ${U.eur(r.coste)}.` : ''); },
     locmejor: v => { const s = S(), ids = v === 'todos' ? s.apt.objs.filter(P.ajustable).map(m => m.id) : [+v]; let n = 0, r = { ok: true }, g = 0; const L = ids.map(id => [id, O().consejo(s, id)]).filter(q => q[1] && q[1].vale); for (const [id, c] of L) { r = O().ajustar(s, id, c.mejor.L); if (!r.ok) break; n++; g += c.gana; } U.hecho(n ? { ok: true } : r, `${n === 1 ? 'Local ajustado' : `${n} locales ajustados`}. Se nota desde ahora: unos ${U.eur(Math.round(g / 10) * 10)} más por semana.`); },
     tamano: v => { const [id, a, b] = v.split('|').map(Number); U.hecho(O().agrandar(S(), id, a, b), ''); },
     cambiapuesto: v => { const [id, t] = v.split('|'), r = O().cambiarPuesto(S(), +id, t); U.hecho(r, r.ok ? 'Puesto reformado.' : ''); },
     suceso: v => { const [id, o] = v.split('|'), r = V().decidir(S(), +id, o); U.hecho(r, r.res); }, reto: v => U.hecho(V().aceptar(S(), +v), 'Reto aceptado. Cuenta desde esta semana.'), retodejar: v => U.dosPasos('retodejar-' + v, () => U.hecho(V().dejar(S(), +v), 'Reto dejado.')), retootros: () => U.hecho(V().otros(S()), 'Aquí tienes otros.'),
-    versuceso: v => { const s = S(), e = s.apt.vt.ev.find(q => q.id === +v); if (!e) return; if (e.o) ACCver(e.o); else { abre('vida', 0); Plano.mirar(e.x - 7, e.y - 6, 15, 13); } }
+    versuceso: v => { const s = S(), e = s.apt.vt.ev.find(q => q.id === +v); if (!e) return; if (e.o) ACCver(e.o); else { abre('operacion', 0); Plano.mirar(e.x - 7, e.y - 6, 15, 13); } }
   };
-  const ACCver = id => { const m = P.calc(S().apt).ids.get(id); if (!m) return; abre('vida', m.n || 0); Plano.ver(id); };
-  return { init: (u, f) => { U = u; abre = f; }, ficha, tamano, panel, vida, aviso, ACC, nombre };
+  const ACCver = id => { const m = P.calc(S().apt).ids.get(id); if (!m) return; abre('operacion', m.n || 0); Plano.ver(id); };
+  return { init: (u, f) => { U = u; abre = f; }, ficha, tamano, panel, retos, sucesos, aviso, ACC, nombre };
 })();
